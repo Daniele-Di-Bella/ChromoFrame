@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChromaFrame // Movie Barcode PDF Studio</title>
+
+    <!-- Tailwind CSS for responsive layout and utility styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- jsPDF for generating high-resolution / vector printable PDF posters -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- JetBrains Mono font matching the crisp technical dashboard aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#0b0f14',
+                            900: '#10151c',
+                            850: '#141b24',
+                            800: '#1b232f',
+                            700: '#253040',
+                        },
+                        mint: {
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            950: '#0a241d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Design Tokens matching the SnowFlake dark dashboard aesthetic */
+        :root {
+            --bg-primary: #0b0f14;
+            --bg-card: #11161e;
+            --bg-card-hover: #161d27;
+            --border-subtle: #202936;
+            --border-emerald: rgba(16, 185, 129, 0.55);
+            --bg-emerald-tint: rgba(16, 185, 129, 0.11);
+            --text-primary: #f1f5f9;
+            --text-muted: #7c8b9e;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            margin: 0;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0b0f14; }
+        ::-webkit-scrollbar-thumb { background: #243040; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #34d399; }
+
+        /* Card & Surface styling */
+        .dash-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        /* Top Navigation Tab Pills matching the screenshot */
+        .nav-pill {
+            background-color: #11161e;
+            border: 1px solid #202936;
+            color: #94a3b8;
+            border-radius: 14px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .nav-pill:hover:not(:disabled) {
+            border-color: #334155;
+            color: #e2e8f0;
+            background-color: #151c26;
+        }
+        .nav-pill.active {
+            background-color: rgba(16, 185, 129, 0.11);
+            border-color: rgba(16, 185, 129, 0.65);
+            color: #ffffff;
+            box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.12) inset;
+        }
+        .nav-pill .pill-badge {
+            background-color: #1a222e;
+            border: 1px solid #273244;
+            color: #94a3b8;
+            border-radius: 9999px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .nav-pill.active .pill-badge {
+            background-color: rgba(16, 185, 129, 0.18);
+            border-color: rgba(16, 185, 129, 0.45);
+            color: #34d399;
+        }
+        .nav-pill:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Drag & Drop Area */
+        #drop-zone {
+            border: 1.5px dashed #293548;
+            background-color: #0e131a;
+            border-radius: 16px;
+            transition: all 0.2s ease;
+        }
+        #drop-zone:hover, #drop-zone.dragover {
+            border-color: #10b981;
+            background-color: rgba(16, 185, 129, 0.06);
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.08);
+        }
+
+        /* Custom Range / Select Styling */
+        .dash-input {
+            background-color: #0c1016;
+            border: 1px solid #232e3d;
+            color: #f1f5f9;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s ease;
+            width: 100%;
+        }
+        .dash-input:focus {
+            border-color: #10b981;
+        }
+
+        /* Segmented Toggle Buttons */
+        .seg-btn {
+            background-color: #0c1016;
+            border: 1px solid #232e3d;
+            color: #94a3b8;
+            border-radius: 10px;
+            font-size: 12px;
+            padding: 8px 12px;
+            transition: all 0.18s ease;
+        }
+        .seg-btn:hover {
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+        .seg-btn.selected {
+            background-color: rgba(16, 185, 129, 0.14);
+            border-color: rgba(16, 185, 129, 0.65);
+            color: #34d399;
+            font-weight: 600;
+        }
+
+        /* Live Barcode & Poster Preview Canvases */
+        #live-barcode-canvas {
+            width: 100%;
+            height: 140px;
+            border-radius: 10px;
+            border: 1px solid #232e3d;
+            background-color: #080b0f;
+            display: block;
+        }
+
+        #poster-preview-canvas {
+            max-width: 100%;
+            max-height: 460px;
+            width: auto;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* Toast Notification */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: calc(100vw - 40px);
+        }
+        .toast-msg {
+            background: #131a24;
+            border: 1px solid #253040;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            animation: slideIn 0.25s ease forwards;
+        }
+        .toast-msg.error { border-color: rgba(239, 68, 68, 0.6); color: #fca5a5; }
+        .toast-msg.success { border-color: rgba(16, 185, 129, 0.6); color: #6ee7b7; }
+        .toast-msg.info { border-color: rgba(56, 189, 248, 0.5); color: #bae6fd; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes authShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .auth-shake {
+            animation: authShake 0.35s ease;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Toast Notifications Container (Replaces all browser alerts) -->
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- =========================================================
+         PASSWORD ACCESS GATE (Blocks App Until Device Authenticates)
+         ========================================================= -->
+    <div id="auth-gate" class="min-h-screen w-full flex items-center justify-center p-4 sm:p-6">
+        <div id="auth-card" class="dash-card w-full max-w-md p-7 sm:p-8 shadow-2xl shadow-black/60">
+            <!-- Brand Header -->
+            <div class="flex items-center gap-3.5 mb-6 pb-5 border-b border-[#1c2430]">
+                <div class="shrink-0 w-10 h-10 rounded-xl bg-[#0e1b28] border border-sky-500/25 flex items-center justify-center text-sky-400">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                        <line x1="6" y1="4" x2="6" y2="20"></line>
+                        <line x1="10" y1="4" x2="10" y2="20"></line>
+                        <line x1="14" y1="4" x2="14" y2="20"></line>
+                        <line x1="18" y1="4" x2="18" y2="20"></line>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl font-bold tracking-tight text-slate-100">ChromaFrame</h1>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-amber-500/10 border border-amber-500/40 text-amber-400">
+                            LOCKED
+                        </span>
+                    </div>
+                    <p class="text-xs text-[#7c8b9e] mt-0.5">Private Movie Barcode Studio</p>
+                </div>
+            </div>
+
+            <!-- Login Form -->
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div>
+                    <label for="auth-password-input" class="block text-[11px] uppercase tracking-widest text-[#7c8b9e] mb-2">
+                        Access Password
+                    </label>
+                    <div class="relative">
+                        <input
+                            type="password"
+                            id="auth-password-input"
+                            autocomplete="current-password"
+                            placeholder="Enter passcode to unlock..."
+                            class="dash-input pr-16"
+                            required
+                        >
+                        <button
+                            type="button"
+                            id="auth-toggle-vis"
+                            onclick="togglePasswordVisibility()"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-[#7c8b9e] hover:text-emerald-400 px-2 py-1 rounded-md cursor-pointer"
+                        >
+                            SHOW
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Inline Error Feedback -->
+                <p id="auth-error-msg" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">
+                    Access denied — incorrect password.
+                </p>
+
+                <button
+                    type="submit"
+                    class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#06120d] font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-emerald-500/15"
+                >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 5a3 3 0 1 1 6 0v3H9V7z"/>
+                    </svg>
+                    <span>Unlock Studio</span>
+                </button>
+            </form>
+
+            <!-- Device Persistence Note -->
+            <div class="mt-6 pt-4 border-t border-[#1c2430] flex items-center justify-between text-[11px] text-[#64748b]">
+                <span>Device remembered after login</span>
+                <span class="text-emerald-400/90">100% Local Processing</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Centered Dashboard Shell (Hidden Until Authenticated) -->
+    <div id="app-shell" class="hidden w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-grow flex flex-col">
+
+        <!-- =========================================================
+             TOP HEADER BAR (Inspired by SnowFlake Dashboard Header)
+             ========================================================= -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#1c2430]">
+            <!-- Brand Identity + Live Sync Badge -->
+            <div class="flex items-start sm:items-center gap-3.5">
+                <!-- Geometric Film-Prism / Ice-Blue Icon -->
+                <div class="shrink-0 w-10 h-10 rounded-xl bg-[#0e1b28] border border-sky-500/25 flex items-center justify-center text-sky-400">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                        <line x1="6" y1="4" x2="6" y2="20"></line>
+                        <line x1="10" y1="4" x2="10" y2="20"></line>
+                        <line x1="14" y1="4" x2="14" y2="20"></line>
+                        <line x1="18" y1="4" x2="18" y2="20"></line>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">ChromaFrame</h1>
+                        <span id="header-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wider uppercase bg-emerald-500/10 border border-emerald-500/40 text-emerald-400">
+                            <span id="header-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span id="header-status-text">READY</span>
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[#7c8b9e] mt-0.5">Client-Side MP4 Barcode Extractor &amp; PDF Poster Studio</p>
+                </div>
+            </div>
+
+            <!-- Right Header Action Pills (Matching Screenshot Top-Right Buttons) -->
+            <div class="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
+                <!-- Instant Sample Demo Pill -->
+                <button id="btn-demo" onclick="loadSampleDemo()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0e201b] border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/20 transition cursor-pointer">
+                    <span aria-hidden="true">🎬</span>
+                    <span>Sample Film</span>
+                </button>
+
+                <!-- Lock Device Button (Clears remembered login on this device) -->
+                <button onclick="lockDevice()" title="Lock this device and require password on next visit" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0f241f] border border-emerald-500/45 text-emerald-300 hover:bg-emerald-500/20 transition cursor-pointer">
+                    <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 5a3 3 0 1 1 6 0v3H9V7z"/>
+                    </svg>
+                    <span>Lock</span>
+                </button>
+
+                <!-- Compact Info / Reset Square Icon Button (Matching Amber Sun Icon Button) -->
+                <button onclick="toggleHowItWorks()" title="How Fast Processing Works" class="w-10 h-10 rounded-xl bg-[#141b24] border border-[#253040] hover:border-amber-400/50 flex items-center justify-center text-amber-400 transition cursor-pointer shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- =========================================================
+             HORIZONTAL PILL NAVIGATION BAR (Step Tabs)
+             ========================================================= -->
+        <nav class="flex items-center gap-3 py-4 border-b border-[#1c2430] overflow-x-auto" aria-label="Workflow Steps">
+            <button id="tab-upload" onclick="switchTab('upload')" class="nav-pill active flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold tracking-wide cursor-pointer">
+                <span aria-hidden="true">🎞️</span>
+                <span>INPUT MP4</span>
+                <span id="badge-upload" class="pill-badge">STEP 1</span>
+            </button>
+
+            <div class="w-px h-6 bg-[#202936] shrink-0"></div>
+
+            <button id="tab-process" onclick="switchTab('process')" class="nav-pill flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold tracking-wide cursor-pointer" disabled>
+                <span aria-hidden="true">⚡</span>
+                <span>EXTRACTION ENGINE</span>
+                <span id="badge-process" class="pill-badge">0%</span>
+            </button>
+
+            <button id="tab-studio" onclick="switchTab('studio')" class="nav-pill flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold tracking-wide cursor-pointer" disabled>
+                <span aria-hidden="true">📄</span>
+                <span>PDF POSTER STUDIO</span>
+                <span id="badge-studio" class="pill-badge">PDF</span>
+            </button>
+        </nav>
+
+        <!-- =========================================================
+             KPI TELEMETRY METRICS ROW (3-Card Grid Matching Screenshot)
+             ========================================================= -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 py-5">
+            <!-- Metric Card 1: Source MP4 Duration / Size -->
+            <div class="dash-card p-5 flex items-center justify-between">
+                <div class="min-w-0 pr-3">
+                    <p class="text-[11px] uppercase tracking-widest text-[#7c8b9e] font-semibold">SOURCE MP4</p>
+                    <p id="kpi-duration" class="text-2xl font-bold text-slate-100 mt-2 truncate">00:00:00</p>
+                    <p id="kpi-filemeta" class="text-[11px] text-[#64748b] mt-1 truncate">No file loaded</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-[#18212c] border border-[#253040] flex items-center justify-center text-sky-400 shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Metric Card 2: Frames Extracted -->
+            <div class="dash-card p-5 flex items-center justify-between">
+                <div class="min-w-0 pr-3">
+                    <p class="text-[11px] uppercase tracking-widest text-[#7c8b9e] font-semibold">SAMPLED FRAMES</p>
+                    <p id="kpi-frames" class="text-2xl font-bold text-slate-100 mt-2">0 <span class="text-sm font-normal text-[#64748b]">/ 600</span></p>
+                    <p id="kpi-density" class="text-[11px] text-[#64748b] mt-1">Balanced Poster Density</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-[#18212c] border border-[#253040] flex items-center justify-center text-slate-400 shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="8" y1="13" x2="16" y2="13"></line>
+                        <line x1="8" y1="17" x2="16" y2="17"></line>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Metric Card 3: Processing Time / PDF Status -->
+            <div class="dash-card p-5 flex items-center justify-between">
+                <div class="min-w-0 pr-3">
+                    <p class="text-[11px] uppercase tracking-widest text-[#7c8b9e] font-semibold">EST. RUNTIME / OUTPUT</p>
+                    <p id="kpi-eta" class="text-2xl font-bold text-emerald-400 mt-2">READY</p>
+                    <p id="kpi-output-meta" class="text-[11px] text-[#64748b] mt-1">Print-ready Vector PDF</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-[#18212c] border border-[#253040] flex items-center justify-center text-indigo-400 shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Collapsible Engine Info Drawer (Toggled via top-right amber button) -->
+        <div id="info-drawer" class="hidden mb-5 dash-card p-4 border-amber-500/30 bg-[#141920]">
+            <div class="flex items-start justify-between gap-4">
+                <div class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
+                    <p class="font-semibold text-amber-400 uppercase tracking-wider">⚡ Hardware-Accelerated Client Pipeline</p>
+                    <p>Unlike slow WebAssembly decoders that copy gigabytes into RAM, ChromaFrame streams your local <code class="text-emerald-400">.mp4</code> directly through your browser's native GPU video decoder and seeks to evenly spaced timestamps. A full 2-hour HD movie extracts 600 frames in roughly <strong>30–90 seconds</strong>, automatically crops black cinema letterbox bars, runs K-Means palette clustering, and exports a crisp, print-ready <strong>PDF poster</strong>.</p>
+                </div>
+                <button onclick="toggleHowItWorks()" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg border border-[#253040] cursor-pointer">✕</button>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             MAIN WORKSPACE VIEWS
+             ========================================================= -->
+        <main class="flex-grow flex flex-col">
+
+            <!-- VIEW 1: UPLOAD & EXTRACTION SETTINGS -->
+            <section id="view-upload" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Left: MP4 Drop Zone -->
+                <div class="lg:col-span-8 dash-card p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">1. Select Local MP4 File</h2>
+                            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#18212d] border border-[#273345] text-sky-400 font-medium">.MP4 ONLY</span>
+                        </div>
+
+                        <div id="drop-zone" class="p-8 sm:p-12 text-center cursor-pointer flex flex-col items-center justify-center min-h-[260px]">
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-4">
+                                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                            </div>
+                            <p class="text-base sm:text-lg font-semibold text-slate-100">Drag &amp; drop your <span class="text-emerald-400">.mp4</span> movie here</p>
+                            <p class="text-xs text-[#7c8b9e] mt-2 max-w-md">
+                                Supports full-length HD/4K movies (zero file size upload limit). Decoding stays 100% offline on your machine.
+                            </p>
+                            <input type="file" id="file-input" accept=".mp4,video/mp4" class="hidden">
+                            <button type="button" onclick="event.stopPropagation(); document.getElementById('file-input').click()" class="mt-6 px-5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/60 text-emerald-300 hover:bg-emerald-500 hover:text-[#08120e] text-xs sm:text-sm font-semibold transition cursor-pointer">
+                                Browse Local MP4
+                            </button>
+                        </div>
+
+                        <!-- Loaded File Confirmation Strip -->
+                        <div id="loaded-file-bar" class="hidden mt-4 p-4 rounded-xl bg-[#0d1219] border border-emerald-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 text-sm">MP4</span>
+                                <div class="min-w-0">
+                                    <p id="loaded-filename" class="text-sm font-semibold text-slate-100 truncate">movie.mp4</p>
+                                    <p id="loaded-fileinfo" class="text-[11px] text-[#7c8b9e]">00:00:00 • 0 MB • 1920x1080</p>
+                                </div>
+                            </div>
+                            <button onclick="startExtraction()" class="shrink-0 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07130e] text-xs sm:text-sm font-bold transition cursor-pointer shadow-lg shadow-emerald-500/15">
+                                Generate Barcode →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Extraction Parameters Card -->
+                <div class="lg:col-span-4 dash-card p-6 flex flex-col justify-between gap-5">
+                    <div class="space-y-5">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">2. Scan Parameters</h2>
+                            <span class="text-[11px] text-emerald-400 font-semibold">GPU ASSIST</span>
+                        </div>
+
+                        <!-- Density Selector -->
+                        <div>
+                            <label class="block text-[11px] uppercase tracking-wider text-[#7c8b9e] mb-2">Barcode Resolution (Strips)</label>
+                            <div class="grid grid-cols-3 gap-2" id="density-group">
+                                <button type="button" onclick="setDensity(360, this)" class="seg-btn cursor-pointer text-center">
+                                    <div class="font-bold">360</div>
+                                    <div class="text-[10px] opacity-75">Fast ~30s</div>
+                                </button>
+                                <button type="button" onclick="setDensity(600, this)" class="seg-btn selected cursor-pointer text-center">
+                                    <div class="font-bold">600</div>
+                                    <div class="text-[10px] opacity-75">Print ~1m</div>
+                                </button>
+                                <button type="button" onclick="setDensity(1000, this)" class="seg-btn cursor-pointer text-center">
+                                    <div class="font-bold">1000</div>
+                                    <div class="text-[10px] opacity-75">Ultra ~2m</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Trim Intro/Credits Toggle -->
+                        <div>
+                            <label class="block text-[11px] uppercase tracking-wider text-[#7c8b9e] mb-2">Trim Credits &amp; Black Margins</label>
+                            <div class="grid grid-cols-2 gap-2" id="trim-group">
+                                <button type="button" onclick="setTrim(true, this)" class="seg-btn selected cursor-pointer">Auto-Crop Bars</button>
+                                <button type="button" onclick="setTrim(false, this)" class="seg-btn cursor-pointer">Full Raw Frame</button>
+                            </div>
+                            <p class="text-[11px] text-[#64748b] mt-2 leading-relaxed">
+                                Auto-crop ignores top/bottom widescreen letterbox bars and trims the first/last 1.5% fade-in/out credits for cleaner color accuracy.
+                            </p>
+                        </div>
+
+                        <!-- Custom Title Pre-fill -->
+                        <div>
+                            <label for="input-title-pre" class="block text-[11px] uppercase tracking-wider text-[#7c8b9e] mb-2">Poster Title</label>
+                            <input type="text" id="input-title-pre" class="dash-input" placeholder="Auto-detected from filename..." oninput="syncTitleInputs(this.value)">
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-[#1e2734] text-[11px] text-[#64748b] flex items-center justify-between">
+                        <span>Dual-pass extraction</span>
+                        <span class="text-emerald-400">Solid + Spectrum</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: LIVE EXTRACTION ENGINE -->
+            <section id="view-process" class="hidden dash-card p-6 sm:p-8 flex flex-col gap-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <h2 id="proc-heading" class="text-base sm:text-lg font-bold text-slate-100">Scanning MP4 Timeline...</h2>
+                        </div>
+                        <p id="proc-subtext" class="text-xs text-[#7c8b9e] mt-1">Seeking hardware-decoded frames and computing chromatic signature</p>
+                    </div>
+                    <button id="btn-cancel" onclick="cancelExtraction()" class="px-4 py-2 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20 text-xs font-semibold transition cursor-pointer self-start sm:self-auto">
+                        Abort Scan
+                    </button>
+                </div>
+
+                <!-- Sleek Progress Bar -->
+                <div>
+                    <div class="flex justify-between text-xs mb-2">
+                        <span id="proc-current-ts" class="text-emerald-400 font-semibold">Timestamp: 00:00:00</span>
+                        <span id="proc-pct-label" class="text-slate-200 font-bold">0%</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-[#0a0e13] border border-[#202936] overflow-hidden">
+                        <div id="proc-progress-bar" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full transition-all duration-150" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Real-Time Building Barcode Preview -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] uppercase tracking-widest text-[#7c8b9e]">Live Chromatic Stream</span>
+                        <span id="proc-fps-rate" class="text-[11px] text-[#7c8b9e]">-- frames/sec</span>
+                    </div>
+                    <canvas id="live-barcode-canvas"></canvas>
+                </div>
+
+                <!-- Mini Live Frame Thumbnail + Telemetry Log -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+                    <div class="md:col-span-4 rounded-xl bg-[#0c1016] border border-[#1f2936] p-3 flex flex-col items-center justify-center">
+                        <span class="text-[10px] uppercase tracking-widest text-[#64748b] mb-2">Current Sampled Frame</span>
+                        <canvas id="frame-thumb-canvas" width="160" height="90" class="rounded-lg border border-[#232e3d] bg-black w-40 h-[90px] object-contain"></canvas>
+                        <div class="mt-2 flex items-center gap-2 text-[11px]">
+                            <span id="current-swatch" class="w-3.5 h-3.5 rounded-full border border-white/20 inline-block bg-slate-800"></span>
+                            <span id="current-hex" class="text-slate-300">#000000</span>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-8 rounded-xl bg-[#0c1016] border border-[#1f2936] p-3.5 flex flex-col">
+                        <span class="text-[10px] uppercase tracking-widest text-[#64748b] mb-2">Engine Log</span>
+                        <div id="proc-log" class="text-[11px] text-emerald-400/80 space-y-1 overflow-y-auto h-32 font-mono leading-relaxed">
+                            <div>> Engine initialized.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 3: PDF POSTER STUDIO -->
+            <section id="view-studio" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+                <!-- Left (8 cols): Live Print Poster Preview -->
+                <div class="lg:col-span-8 dash-card p-5 sm:p-6 flex flex-col justify-between gap-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Print-Ready PDF Preview</h2>
+                            <p class="text-[11px] text-[#7c8b9e] mt-0.5">WYSIWYG layout — exact proportions of your exported PDF file</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="preview-dim-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-[#18212d] border border-[#273345] text-slate-300">A3 • 420×297 mm</span>
+                        </div>
+                    </div>
+
+                    <!-- Poster Preview Stage -->
+                    <div class="rounded-xl bg-[#080b10] border border-[#1c2430] p-4 sm:p-6 flex items-center justify-center min-h-[340px]">
+                        <canvas id="poster-preview-canvas"></canvas>
+                    </div>
+
+                    <!-- Extracted Dominant Palette Bar -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#1c2430]">
+                        <span class="text-[11px] uppercase tracking-widest text-[#7c8b9e]">Dominant K-Means Palette</span>
+                        <div id="palette-swatches" class="flex items-center gap-2 flex-wrap">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right (4 cols): Poster Customization & PDF Export Controls -->
+                <div class="lg:col-span-4 dash-card p-5 sm:p-6 flex flex-col justify-between gap-5">
+                    <div class="space-y-4">
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">PDF Export Settings</h2>
+
+                        <!-- Movie Title -->
+                        <div>
+                            <label for="studio-title" class="block text-[11px] uppercase tracking-wider text-[#7c8b9e] mb-1.5">Title on Poster</label>
+                            <input type="text" id="studio-title" class="dash-input" value="UNTITLED FILM" oninput="syncTitleInputs(this.value); renderPosterPreview()">
+                        </div>
+
+                        <!-- Director / Year Subtitle -->
+                        <div>
+                            <label for="studio-subtitle" class="block text-[11px] uppercase tracking-wider text-[#7c8b9e] mb-1.5">Subtitle (Director / Year)</label>
+                            <input type="text" id="studio-subtitle" class="dash-input" placeholder="e.g. WES ANDERSON • 2014" oninput="renderPosterPreview()">
+                        </div>
+
+                        <!-- Render Style -->
+                        <div>
+                            <label class="block text-[11px] uppercase tracking-wider text-[#7c8b9e] mb-1.5">Barcode Style</label>
+                            <div class="grid grid-cols-2 gap-2" id="render-mode-group">
+                                <button type="button" onclick="setRenderMode('solid', this)" class="seg-btn selected cursor-pointer">Solid Vector</button>
+                                <button type="button" onclick="setRenderMode('spectrum', this)" class="seg-btn cursor-pointer">Vertical Slice</button>
+                            </div>
+                        </div>
+
+                        <!-- Paper Size -->
+                        <div>
+                            <label for="studio-size" class="block text-[11px] uppercase tracking-wider text-[#7c8b9e] mb-1.5">PDF Paper Format</label>
+                            <select id="studio-size" class="dash-input cursor-pointer" onchange="renderPosterPreview()">
+                                <option value="a3">A3 Landscape (420 × 297 mm)</option>
+                                <option value="a4">A4 Landscape (297 × 210 mm)</option>
+                                <option value="poster50x70">Gallery Frame (700 × 500 mm)</option>
+                                <option value="square">Square Print (300 × 300 mm)</option>
+                            </select>
+                        </div>
+
+                        <!-- Poster Paper Theme -->
+                        <div>
+                            <label class="block text-[11px] uppercase tracking-wider text-[#7c8b9e] mb-1.5">Poster Theme</label>
+                            <div class="grid grid-cols-3 gap-2" id="theme-group">
+                                <button type="button" onclick="setPosterTheme('gallery', this)" class="seg-btn selected cursor-pointer">White</button>
+                                <button type="button" onclick="setPosterTheme('obsidian', this)" class="seg-btn cursor-pointer">Dark</button>
+                                <button type="button" onclick="setPosterTheme('bleed', this)" class="seg-btn cursor-pointer">Full Bleed</button>
+                            </div>
+                        </div>
+
+                        <!-- Metadata Footer Toggle -->
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-[#0c1016] border border-[#232e3d] cursor-pointer">
+                            <span class="text-xs text-slate-300">Include Palette &amp; Runtime</span>
+                            <input type="checkbox" id="studio-show-meta" checked onchange="renderPosterPreview()" class="accent-emerald-500 w-4 h-4 cursor-pointer">
+                        </label>
+                    </div>
+
+                    <!-- Export Action Buttons -->
+                    <div class="space-y-2.5 pt-4 border-t border-[#1e2734]">
+                        <button id="btn-download-pdf" onclick="exportPDF()" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#06120d] font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-emerald-500/15">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span>Download Printable PDF</span>
+                        </button>
+
+                        <button onclick="exportPNG()" class="w-full py-2.5 px-4 rounded-xl bg-[#141c26] hover:bg-[#1a2431] border border-[#263345] text-slate-300 font-medium text-xs transition cursor-pointer">
+                            Also Save High-Res PNG
+                        </button>
+
+                        <button onclick="switchTab('upload')" class="w-full py-2 text-[11px] text-[#7c8b9e] hover:text-emerald-400 transition cursor-pointer">
+                            ← Process Another MP4
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Hidden Native Video & Offscreen Canvas Elements for Zero-RAM Hardware Decoding -->
+    <video id="hidden-video" class="hidden" muted playsinline preload="metadata"></video>
+    <canvas id="sample-canvas" class="hidden"></canvas>
+
+    <script>
+        /* =====================================================================
+           ACCESS GATE & PERSISTENT DEVICE AUTHENTICATION
+           ===================================================================== */
+        // HOW TO SET YOUR PRIVATE PASSWORD BEFORE DEPLOYING:
+        // 1. Open this page in your browser, press F12 -> Console, and run:
+        //      await generatePasswordHash('YourSecretPassword')
+        // 2. Paste the returned 64-character hex string into AUTH_PASSWORD_HASH below.
+        // 3. Set TEMP_SETUP_PASSWORD = '' so no plaintext password exists in the file.
+        const AUTH_PASSWORD_HASH = 'cd97ea7a40208ee67ed57d3c1eca7d8dcf4b587d439c53ea97e25600ca394c37';
+        const TEMP_SETUP_PASSWORD = '';
+        const AUTH_STORAGE_KEY = 'chromaframe_device_auth_v1';
+
+        async function sha256Hex(text) {
+            if (!window.crypto || !window.crypto.subtle) {
+                return null;
+            }
+            const data = new TextEncoder().encode(text);
+            const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer))
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+        }
+
+        // Helper exposed in the browser DevTools Console to generate a SHA-256 hash
+        window.generatePasswordHash = async function(plainPassword) {
+            const hash = await sha256Hex(plainPassword);
+            if (!hash) {
+                console.warn('Web Crypto API requires HTTPS (GitHub Pages) or localhost.');
+                return null;
+            }
+            console.log('Paste this into AUTH_PASSWORD_HASH:\n', hash);
+            return hash;
+        };
+
+        async function getExpectedAuthToken() {
+            if (AUTH_PASSWORD_HASH && AUTH_PASSWORD_HASH.trim().length > 0) {
+                return 'sha256:' + AUTH_PASSWORD_HASH.trim().toLowerCase();
+            }
+            const hashedTemp = await sha256Hex(TEMP_SETUP_PASSWORD);
+            return hashedTemp ? ('sha256:' + hashedTemp) : ('plain:' + TEMP_SETUP_PASSWORD);
+        }
+
+        function unlockAppUI() {
+            document.getElementById('auth-gate').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+        }
+
+        function lockDevice() {
+            try {
+                localStorage.removeItem(AUTH_STORAGE_KEY);
+            } catch (e) {
+                console.warn('Could not clear localStorage:', e);
+            }
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-gate').classList.remove('hidden');
+            document.getElementById('auth-password-input').value = '';
+            document.getElementById('auth-error-msg').classList.add('hidden');
+            document.getElementById('auth-password-input').focus();
+            showToast('Device locked. Password required on next access.', 'info');
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('auth-password-input');
+            const btn = document.getElementById('auth-toggle-vis');
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.textContent = isHidden ? 'HIDE' : 'SHOW';
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('auth-password-input');
+            const errEl = document.getElementById('auth-error-msg');
+            const cardEl = document.getElementById('auth-card');
+            const entered = input.value;
+
+            if (!entered) {
+                errEl.textContent = 'Please enter the access password.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            let isValid = false;
+            const expectedToken = await getExpectedAuthToken();
+
+            if (AUTH_PASSWORD_HASH && AUTH_PASSWORD_HASH.trim().length > 0) {
+                const enteredHash = await sha256Hex(entered);
+                if (!enteredHash) {
+                    errEl.textContent = 'SHA-256 verification requires HTTPS (GitHub Pages) or localhost.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                isValid = (enteredHash === AUTH_PASSWORD_HASH.trim().toLowerCase());
+            } else {
+                isValid = (entered === TEMP_SETUP_PASSWORD);
+            }
+
+            if (isValid) {
+                errEl.classList.add('hidden');
+                try {
+                    // Persist auth token in localStorage so this device stays unlocked permanently
+                    localStorage.setItem(AUTH_STORAGE_KEY, expectedToken);
+                } catch (storageErr) {
+                    console.warn('localStorage unavailable:', storageErr);
+                }
+                unlockAppUI();
+                showToast('Access granted. This device is now remembered.', 'success');
+            } else {
+                errEl.textContent = 'Access denied — incorrect password.';
+                errEl.classList.remove('hidden');
+                cardEl.classList.remove('auth-shake');
+                void cardEl.offsetWidth; // Force reflow to re-trigger shake animation
+                cardEl.classList.add('auth-shake');
+                input.select();
+            }
+        }
+
+        // Auto-unlock immediately on page load if this device has already logged in
+        (async function initAuthGate() {
+            try {
+                const savedToken = localStorage.getItem(AUTH_STORAGE_KEY);
+                const expectedToken = await getExpectedAuthToken();
+                if (savedToken && savedToken === expectedToken) {
+                    unlockAppUI();
+                    return;
+                }
+            } catch (e) {
+                console.warn('Storage check failed:', e);
+            }
+            const input = document.getElementById('auth-password-input');
+            if (input) input.focus();
+        })();
+
+        /* =====================================================================
+           APPLICATION STATE & CONFIGURATION
+           ===================================================================== */
+        const state = {
+            file: null,
+            objectUrl: null,
+            duration: 0,
+            videoWidth: 0,
+            videoHeight: 0,
+            targetStrips: 600,
+            autoCrop: true,
+            isProcessing: false,
+            cancelRequested: false,
+
+            // Extracted barcode datasets
+            solidColors: [],      // Array of { r, g, b, hex }
+            verticalSlices: [],   // Array of Uint8ClampedArray (length = SLICE_HEIGHT * 4)
+            palette: [],          // Top 6 dominant colors via K-Means
+
+            // Poster Studio configuration
+            renderMode: 'solid',  // 'solid' | 'spectrum'
+            posterTheme: 'gallery', // 'gallery' | 'obsidian' | 'bleed'
+            hasResult: false
+        };
+
+        const SLICE_HEIGHT = 64; // Vertical pixel resolution per frame slice
+
+        // Paper sizes in millimeters (mm) for accurate PDF print scaling
+        const PAPER_SIZES = {
+            a3:          { w: 420, h: 297, label: 'A3 • 420×297 mm', orientation: 'landscape' },
+            a4:          { w: 297, h: 210, label: 'A4 • 297×210 mm', orientation: 'landscape' },
+            poster50x70: { w: 700, h: 500, label: 'Poster • 700×500 mm', orientation: 'landscape' },
+            square:      { w: 300, h: 300, label: 'Square • 300×300 mm', orientation: 'portrait' }
+        };
+
+        /* =====================================================================
+           DOM REFERENCES
+           ===================================================================== */
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const hiddenVideo = document.getElementById('hidden-video');
+        const sampleCanvas = document.getElementById('sample-canvas');
+        const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+
+        /* =====================================================================
+           UI UTILITIES & TOAST NOTIFICATIONS (No alert()/confirm())
+           ===================================================================== */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = `toast-msg ${type}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 260);
+            }, 3800);
+        }
+
+        function setHeaderStatus(text, isBusy = false) {
+            document.getElementById('header-status-text').textContent = text;
+            const dot = document.getElementById('header-status-dot');
+            dot.classList.toggle('animate-pulse', isBusy);
+        }
+
+        function appendLog(msg) {
+            const logEl = document.getElementById('proc-log');
+            const line = document.createElement('div');
+            line.textContent = `> ${msg}`;
+            logEl.appendChild(line);
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        function toggleHowItWorks() {
+            document.getElementById('info-drawer').classList.toggle('hidden');
+        }
+
+        function switchTab(tabName) {
+            const views = ['upload', 'process', 'studio'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tabName);
+                document.getElementById(`tab-${v}`).classList.toggle('active', v === tabName);
+            });
+            if (tabName === 'studio' && state.hasResult) {
+                renderPosterPreview();
+            }
+        }
+
+        function formatTime(seconds) {
+            if (!isFinite(seconds) || seconds < 0) return '00:00:00';
+            const hrs = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = Math.floor(seconds % 60);
+            return [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes) return '0 MB';
+            const mb = bytes / (1024 * 1024);
+            return mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(1)} MB`;
+        }
+
+        function rgbToHex(r, g, b) {
+            return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+        }
+
+        function cleanFilenameToTitle(name) {
+            return name
+                .replace(/\.mp4$/i, '')
+                .replace(/[._-]+/g, ' ')
+                .replace(/\b(1080p|2160p|720p|4k|bluray|webrip|x264|x265|hevc|hdr)\b/gi, '')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toUpperCase() || 'UNTITLED FILM';
+        }
+
+        function syncTitleInputs(val) {
+            const pre = document.getElementById('input-title-pre');
+            const studio = document.getElementById('studio-title');
+            if (pre.value !== val) pre.value = val;
+            if (studio.value !== val) studio.value = val;
+        }
+
+        /* =====================================================================
+           PARAMETER SELECTORS
+           ===================================================================== */
+        function setDensity(strips, btn) {
+            state.targetStrips = strips;
+            document.querySelectorAll('#density-group .seg-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+
+            const labelMap = { 360: 'Fast Poster Density', 600: 'Balanced Poster Density', 1000: 'Ultra Print Density' };
+            document.getElementById('kpi-frames').innerHTML = `0 <span class="text-sm font-normal text-[#64748b]">/ ${strips}</span>`;
+            document.getElementById('kpi-density').textContent = labelMap[strips] || 'Custom Density';
+            if (state.file) {
+                const estSec = Math.round(strips * 0.085);
+                document.getElementById('kpi-eta').textContent = estSec >= 60 ? `~${(estSec / 60).toFixed(1)}m` : `~${estSec}s`;
+            }
+        }
+
+        function setTrim(enabled, btn) {
+            state.autoCrop = enabled;
+            document.querySelectorAll('#trim-group .seg-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
+
+        function setRenderMode(mode, btn) {
+            state.renderMode = mode;
+            document.querySelectorAll('#render-mode-group .seg-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            renderPosterPreview();
+        }
+
+        function setPosterTheme(theme, btn) {
+            state.posterTheme = theme;
+            document.querySelectorAll('#theme-group .seg-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            renderPosterPreview();
+        }
+
+        /* =====================================================================
+           MP4 FILE UPLOAD & METADATA PROBING
+           ===================================================================== */
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleSelectedFile(e.dataTransfer.files[0]);
+            }
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleSelectedFile(e.target.files[0]);
+            }
+        });
+
+        function handleSelectedFile(file) {
+            if (state.isProcessing) {
+                showToast('Please wait for the active scan to finish or abort it first.', 'error');
+                return;
+            }
+
+            // Strictly verify MP4 upload
+            const isMp4 = file.type === 'video/mp4' || file.name.toLowerCase().endsWith('.mp4');
+            if (!isMp4) {
+                showToast('Invalid format. Please upload an .MP4 video file.', 'error');
+                return;
+            }
+
+            // Clean up any previous Blob URL
+            if (state.objectUrl) {
+                URL.revokeObjectURL(state.objectUrl);
+            }
+
+            state.file = file;
+            state.objectUrl = URL.createObjectURL(file);
+
+            // Probe metadata via native HTML5 video element
+            hiddenVideo.src = state.objectUrl;
+            hiddenVideo.load();
+
+            hiddenVideo.onloadedmetadata = () => {
+                state.duration = hiddenVideo.duration;
+                state.videoWidth = hiddenVideo.videoWidth;
+                state.videoHeight = hiddenVideo.videoHeight;
+
+                if (!isFinite(state.duration) || state.duration <= 0) {
+                    showToast('Could not read MP4 duration. Ensure the file uses standard H.264/MP4 encoding.', 'error');
+                    return;
+                }
+
+                const cleanTitle = cleanFilenameToTitle(file.name);
+                syncTitleInputs(cleanTitle);
+
+                // Populate UI & KPI cards
+                document.getElementById('loaded-file-bar').classList.remove('hidden');
+                document.getElementById('loaded-filename').textContent = file.name;
+                document.getElementById('loaded-fileinfo').textContent =
+                    `${formatTime(state.duration)} • ${formatBytes(file.size)} • ${state.videoWidth}×${state.videoHeight}`;
+
+                document.getElementById('kpi-duration').textContent = formatTime(state.duration);
+                document.getElementById('kpi-filemeta').textContent = `${formatBytes(file.size)} • ${state.videoWidth}×${state.videoHeight}`;
+                document.getElementById('kpi-frames').innerHTML = `0 <span class="text-sm font-normal text-[#64748b]">/ ${state.targetStrips}</span>`;
+
+                const estSec = Math.max(5, Math.round(state.targetStrips * 0.085));
+                document.getElementById('kpi-eta').textContent = estSec >= 60 ? `~${(estSec / 60).toFixed(1)}m` : `~${estSec}s`;
+                document.getElementById('badge-upload').textContent = 'LOADED';
+
+                showToast(`MP4 loaded (${formatTime(state.duration)}). Ready to extract.`, 'success');
+            };
+
+            hiddenVideo.onerror = () => {
+                showToast('Browser could not decode this MP4 codec (try H.264/AAC MP4).', 'error');
+            };
+        }
+
+        /* =====================================================================
+           CORE FAST EXTRACTION ENGINE (Hardware-Accelerated Native Seeking)
+           ===================================================================== */
+        function seekVideoTo(videoEl, timeInSeconds) {
+            return new Promise((resolve) => {
+                let settled = false;
+                const finish = () => {
+                    if (settled) return;
+                    settled = true;
+                    videoEl.removeEventListener('seeked', onSeeked);
+                    clearTimeout(timer);
+                    resolve();
+                };
+                const onSeeked = () => finish();
+                // Guard timeout so a corrupted frame never stalls the whole run
+                const timer = setTimeout(finish, 1800);
+
+                videoEl.addEventListener('seeked', onSeeked, { once: true });
+                videoEl.currentTime = timeInSeconds;
+            });
+        }
+
+        async function startExtraction() {
+            if (!state.file || !isFinite(state.duration) || state.duration <= 0) {
+                showToast('Please select a valid .MP4 file first.', 'error');
+                return;
+            }
+
+            state.isProcessing = true;
+            state.cancelRequested = false;
+            state.solidColors = [];
+            state.verticalSlices = [];
+            state.hasResult = false;
+
+            // Enable and switch to Processing view
+            document.getElementById('tab-process').disabled = false;
+            document.getElementById('tab-studio').disabled = true;
+            switchTab('process');
+            setHeaderStatus('SCANNING', true);
+
+            // Reset progress visuals
+            document.getElementById('proc-log').innerHTML = '';
+            document.getElementById('proc-progress-bar').style.width = '0%';
+            document.getElementById('proc-pct-label').textContent = '0%';
+            document.getElementById('badge-process').textContent = '0%';
+            document.getElementById('proc-heading').textContent = `Scanning ${state.file.name}...`;
+
+            // Prepare offscreen sampling canvas (tiny resolution = ultra-fast CPU readback)
+            const sampleW = 48;
+            const sampleH = SLICE_HEIGHT; // 64px vertical resolution
+            sampleCanvas.width = sampleW;
+            sampleCanvas.height = sampleH;
+
+            // Prepare live building barcode canvas
+            const liveCanvas = document.getElementById('live-barcode-canvas');
+            const liveCtx = liveCanvas.getContext('2d');
+            const totalStrips = state.targetStrips;
+            liveCanvas.width = totalStrips;
+            liveCanvas.height = SLICE_HEIGHT;
+            liveCtx.fillStyle = '#080b0f';
+            liveCtx.fillRect(0, 0, liveCanvas.width, liveCanvas.height);
+
+            // Thumbnail canvas
+            const thumbCanvas = document.getElementById('frame-thumb-canvas');
+            const thumbCtx = thumbCanvas.getContext('2d');
+
+            // Compute start/end timeline bounds (trim 1.5% intro/outro credits when autoCrop is on)
+            const startTime = state.autoCrop ? state.duration * 0.015 : 0.1;
+            const endTime = state.autoCrop ? state.duration * 0.985 : Math.max(0.2, state.duration - 0.1);
+            const span = Math.max(0.1, endTime - startTime);
+
+            appendLog(`Source: ${state.file.name} (${formatTime(state.duration)})`);
+            appendLog(`Extracting ${totalStrips} evenly-spaced frames using GPU video seek...`);
+
+            const startClock = performance.now();
+
+            try {
+                for (let i = 0; i < totalStrips; i++) {
+                    if (state.cancelRequested) {
+                        appendLog('Extraction aborted by user.');
+                        setHeaderStatus('ABORTED', false);
+                        document.getElementById('kpi-eta').textContent = 'STOPPED';
+                        state.isProcessing = false;
+                        return;
+                    }
+
+                    const ratio = totalStrips > 1 ? i / (totalStrips - 1) : 0;
+                    const targetTime = startTime + ratio * span;
+
+                    await seekVideoTo(hiddenVideo, targetTime);
+
+                    // Crop top/bottom 12% vertically when autoCrop is active to ignore letterbox black bars
+                    const srcY = state.autoCrop ? Math.floor(state.videoHeight * 0.12) : 0;
+                    const srcH = state.autoCrop ? Math.floor(state.videoHeight * 0.76) : state.videoHeight;
+
+                    sampleCtx.drawImage(
+                        hiddenVideo,
+                        0, srcY, state.videoWidth, srcH,
+                        0, 0, sampleW, sampleH
+                    );
+
+                    const imgData = sampleCtx.getImageData(0, 0, sampleW, sampleH).data;
+
+                    // Compute both: (1) Average RGB for solid bar, and (2) 1px vertical spectrum column
+                    let totalR = 0, totalG = 0, totalB = 0;
+                    const sliceBytes = new Uint8ClampedArray(sampleH * 4);
+
+                    for (let y = 0; y < sampleH; y++) {
+                        let rowR = 0, rowG = 0, rowB = 0;
+                        const rowOffset = y * sampleW * 4;
+                        for (let x = 0; x < sampleW; x++) {
+                            const idx = rowOffset + x * 4;
+                            rowR += imgData[idx];
+                            rowG += imgData[idx + 1];
+                            rowB += imgData[idx + 2];
+                        }
+                        const avgRowR = Math.round(rowR / sampleW);
+                        const avgRowG = Math.round(rowG / sampleW);
+                        const avgRowB = Math.round(rowB / sampleW);
+
+                        sliceBytes[y * 4]     = avgRowR;
+                        sliceBytes[y * 4 + 1] = avgRowG;
+                        sliceBytes[y * 4 + 2] = avgRowB;
+                        sliceBytes[y * 4 + 3] = 255;
+
+                        totalR += avgRowR;
+                        totalG += avgRowG;
+                        totalB += avgRowB;
+                    }
+
+                    const r = Math.round(totalR / sampleH);
+                    const g = Math.round(totalG / sampleH);
+                    const b = Math.round(totalB / sampleH);
+                    const hex = rgbToHex(r, g, b);
+
+                    state.solidColors.push({ r, g, b, hex });
+                    state.verticalSlices.push(sliceBytes);
+
+                    // Draw strip directly into live barcode preview
+                    liveCtx.fillStyle = hex;
+                    liveCtx.fillRect(i, 0, 1, SLICE_HEIGHT);
+
+                    // Update UI telemetry smoothly every 4 frames (and on final frame)
+                    if (i % 4 === 0 || i === totalStrips - 1) {
+                        const pct = Math.round(((i + 1) / totalStrips) * 100);
+                        const elapsedSec = (performance.now() - startClock) / 1000;
+                        const rate = (i + 1) / Math.max(0.05, elapsedSec);
+                        const remainingSec = Math.max(0, Math.round((totalStrips - (i + 1)) / rate));
+
+                        document.getElementById('proc-progress-bar').style.width = `${pct}%`;
+                        document.getElementById('proc-pct-label').textContent = `${pct}%`;
+                        document.getElementById('badge-process').textContent = `${pct}%`;
+                        document.getElementById('proc-current-ts').textContent = `Timestamp: ${formatTime(targetTime)}`;
+                        document.getElementById('proc-fps-rate').textContent = `${rate.toFixed(1)} frames/sec`;
+                        document.getElementById('kpi-frames').innerHTML = `${i + 1} <span class="text-sm font-normal text-[#64748b]">/ ${totalStrips}</span>`;
+                        document.getElementById('kpi-eta').textContent = remainingSec > 0 ? `${remainingSec}s left` : 'DONE';
+
+                        // Update thumbnail & swatch
+                        thumbCtx.drawImage(hiddenVideo, 0, 0, thumbCanvas.width, thumbCanvas.height);
+                        document.getElementById('current-swatch').style.backgroundColor = hex;
+                        document.getElementById('current-hex').textContent = hex;
+
+                        // Yield to main thread so browser paints smoothly
+                        await new Promise(r => requestAnimationFrame(r));
+                    }
+                }
+
+                // Compute K-Means Dominant Color Palette
+                appendLog('Running K-Means clustering for dominant film palette...');
+                state.palette = extractDominantPalette(state.solidColors, 6);
+
+                const totalTime = ((performance.now() - startClock) / 1000).toFixed(1);
+                appendLog(`Complete! Extracted ${totalStrips} frames in ${totalTime}s.`);
+
+                state.isProcessing = false;
+                state.hasResult = true;
+
+                finalizeAndOpenStudio(`${totalTime}s`);
+
+            } catch (err) {
+                console.error(err);
+                appendLog(`ERROR: ${err.message}`);
+                showToast(`Extraction error: ${err.message}`, 'error');
+                state.isProcessing = false;
+                setHeaderStatus('ERROR', false);
+            }
+        }
+
+        function cancelExtraction() {
+            if (state.isProcessing) {
+                state.cancelRequested = true;
+                showToast('Stopping extraction...', 'info');
+            }
+        }
+
+        function finalizeAndOpenStudio(elapsedLabel) {
+            setHeaderStatus('SYNCED', false);
+            document.getElementById('kpi-eta').textContent = elapsedLabel;
+            document.getElementById('kpi-output-meta').textContent = 'Ready for PDF Download';
+            document.getElementById('badge-process').textContent = '100%';
+            document.getElementById('tab-studio').disabled = false;
+
+            renderPaletteSwatches();
+            switchTab('studio');
+            showToast('Barcode ready! Customize and download your PDF poster.', 'success');
+        }
+
+        /* =====================================================================
+           K-MEANS PALETTE CLUSTERING (Extracts Top 6 Film Signature Colors)
+           ===================================================================== */
+        function extractDominantPalette(colors, k = 6) {
+            if (!colors || colors.length === 0) return [];
+            // Initialize centroids evenly spaced across the film timeline
+            let centroids = [];
+            for (let i = 0; i < k; i++) {
+                const sample = colors[Math.floor((i / k) * colors.length)];
+                centroids.push({ r: sample.r, g: sample.g, b: sample.b });
+            }
+
+            for (let iter = 0; iter < 10; iter++) {
+                const buckets = Array.from({ length: k }, () => ({ r: 0, g: 0, b: 0, count: 0 }));
+                for (const c of colors) {
+                    let bestIdx = 0;
+                    let bestDist = Infinity;
+                    for (let j = 0; j < k; j++) {
+                        const dr = c.r - centroids[j].r;
+                        const dg = c.g - centroids[j].g;
+                        const db = c.b - centroids[j].b;
+                        const dist = dr * dr + dg * dg + db * db;
+                        if (dist < bestDist) {
+                            bestDist = dist;
+                            bestIdx = j;
+                        }
+                    }
+                    buckets[bestIdx].r += c.r;
+                    buckets[bestIdx].g += c.g;
+                    buckets[bestIdx].b += c.b;
+                    buckets[bestIdx].count++;
+                }
+
+                centroids = centroids.map((old, idx) => {
+                    const b = buckets[idx];
+                    if (b.count === 0) return old;
+                    return {
+                        r: Math.round(b.r / b.count),
+                        g: Math.round(b.g / b.count),
+                        b: Math.round(b.b / b.count)
+                    };
+                });
+            }
+
+            // Sort palette visually from dark to light
+            centroids.sort((a, b) => (a.r * 0.299 + a.g * 0.587 + a.b * 0.114) - (b.r * 0.299 + b.g * 0.587 + b.b * 0.114));
+            return centroids.map(c => ({ ...c, hex: rgbToHex(c.r, c.g, c.b) }));
+        }
+
+        function renderPaletteSwatches() {
+            const container = document.getElementById('palette-swatches');
+            container.innerHTML = '';
+            state.palette.forEach(c => {
+                const chip = document.createElement('div');
+                chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0d1219] border border-[#222c3a] text-[11px] text-slate-300';
+                chip.innerHTML = `<span class="w-3 h-3 rounded-full border border-white/20" style="background:${c.hex}"></span><span>${c.hex}</span>`;
+                container.appendChild(chip);
+            });
+        }
+
+        /* =====================================================================
+           INSTANT SAMPLE DEMO GENERATOR (Test PDF Studio Without an MP4)
+           ===================================================================== */
+        function loadSampleDemo() {
+            if (state.isProcessing) {
+                showToast('Cannot load sample while an extraction is running.', 'error');
+                return;
+            }
+
+            // Simulates a rich cinematic color arc (inspired by sci-fi/grand cinema acts)
+            const acts = [
+                { r: 24, g: 34, b: 56 },    // Act 1: Cold twilight opening
+                { r: 224, g: 138, b: 122 }, // Warm pastel interiors
+                { r: 201, g: 160, b: 196 }, // Lavenders & magentas
+                { r: 42, g: 82, b: 92 },    // Moody teal tension
+                { r: 214, g: 112, b: 58 },  // Golden desert climax
+                { r: 18, g: 24, b: 36 }     // Quiet midnight epilogue
+            ];
+
+            const count = 480;
+            state.solidColors = [];
+            state.verticalSlices = [];
+            state.duration = 6420; // 01:47:00
+            state.targetStrips = count;
+
+            for (let i = 0; i < count; i++) {
+                const pos = (i / (count - 1)) * (acts.length - 1);
+                const idx = Math.min(acts.length - 2, Math.floor(pos));
+                const frac = pos - idx;
+                const a = acts[idx];
+                const b = acts[idx + 1];
+
+                // Scene cut jitter
+                const scenePulse = Math.sin(i * 0.22) * 22 + Math.cos(i * 0.07) * 16;
+                const r = Math.max(8, Math.min(248, Math.round(a.r + (b.r - a.r) * frac + scenePulse)));
+                const g = Math.max(8, Math.min(248, Math.round(a.g + (b.g - a.g) * frac + scenePulse * 0.7)));
+                const bl = Math.max(8, Math.min(248, Math.round(a.b + (b.b - a.b) * frac + scenePulse * 0.5)));
+
+                state.solidColors.push({ r, g, b: bl, hex: rgbToHex(r, g, bl) });
+
+                // Build realistic vertical horizon gradient for Vertical Slice mode
+                const slice = new Uint8ClampedArray(SLICE_HEIGHT * 4);
+                for (let y = 0; y < SLICE_HEIGHT; y++) {
+                    const vGrad = (y / SLICE_HEIGHT - 0.5) * 48;
+                    slice[y * 4]     = Math.max(0, Math.min(255, Math.round(r - vGrad)));
+                    slice[y * 4 + 1] = Math.max(0, Math.min(255, Math.round(g - vGrad * 0.8)));
+                    slice[y * 4 + 2] = Math.max(0, Math.min(255, Math.round(bl + vGrad * 0.5)));
+                    slice[y * 4 + 3] = 255;
+                }
+                state.verticalSlices.push(slice);
+            }
+
+            state.palette = extractDominantPalette(state.solidColors, 6);
+            state.hasResult = true;
+
+            syncTitleInputs('THE GRAND CHROMATIC');
+            document.getElementById('studio-subtitle').value = 'DEMO SEQUENCE • 2026';
+            document.getElementById('kpi-duration').textContent = formatTime(state.duration);
+            document.getElementById('kpi-filemeta').textContent = 'Simulated Demo Stream';
+            document.getElementById('kpi-frames').innerHTML = `${count} <span class="text-sm font-normal text-[#64748b]">/ ${count}</span>`;
+            document.getElementById('tab-process').disabled = false;
+
+            finalizeAndOpenStudio('0.1s');
+        }
+
+        /* =====================================================================
+           SHARED BARCODE BITMAP BUILDER (For Vertical Slice Mode & Preview)
+           ===================================================================== */
+        function buildBarcodeCanvas(targetWidth, targetHeight) {
+            const c = document.createElement('canvas');
+            const n = state.solidColors.length;
+            c.width = targetWidth;
+            c.height = targetHeight;
+            const ctx = c.getContext('2d');
+
+            if (state.renderMode === 'solid') {
+                const stripW = targetWidth / n;
+                for (let i = 0; i < n; i++) {
+                    ctx.fillStyle = state.solidColors[i].hex;
+                    ctx.fillRect(i * stripW, 0, Math.ceil(stripW) + 0.5, targetHeight);
+                }
+            } else {
+                // Render raw n x SLICE_HEIGHT pixel buffer then stretch smoothly to target size
+                const raw = document.createElement('canvas');
+                raw.width = n;
+                raw.height = SLICE_HEIGHT;
+                const rctx = raw.getContext('2d');
+                const imgData = rctx.createImageData(n, SLICE_HEIGHT);
+
+                for (let x = 0; x < n; x++) {
+                    const col = state.verticalSlices[x];
+                    for (let y = 0; y < SLICE_HEIGHT; y++) {
+                        const srcIdx = y * 4;
+                        const dstIdx = (y * n + x) * 4;
+                        imgData.data[dstIdx]     = col[srcIdx];
+                        imgData.data[dstIdx + 1] = col[srcIdx + 1];
+                        imgData.data[dstIdx + 2] = col[srcIdx + 2];
+                        imgData.data[dstIdx + 3] = 255;
+                    }
+                }
+                rctx.putImageData(imgData, 0, 0);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(raw, 0, 0, targetWidth, targetHeight);
+            }
+            return c;
+        }
+
+        /* =====================================================================
+           WYSIWYG POSTER PREVIEW RENDERER (Exact Match to PDF Coordinates)
+           ===================================================================== */
+        function renderPosterPreview() {
+            if (!state.hasResult) return;
+
+            const sizeKey = document.getElementById('studio-size').value;
+            const spec = PAPER_SIZES[sizeKey];
+            document.getElementById('preview-dim-badge').textContent = spec.label;
+
+            const canvas = document.getElementById('poster-preview-canvas');
+            const scale = 3.2; // High-DPI preview scale (px per mm)
+            canvas.width = Math.round(spec.w * scale);
+            canvas.height = Math.round(spec.h * scale);
+
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width;
+            const H = canvas.height;
+
+            const title = (document.getElementById('studio-title').value || 'UNTITLED FILM').toUpperCase();
+            const subtitle = (document.getElementById('studio-subtitle').value || '').toUpperCase();
+            const showMeta = document.getElementById('studio-show-meta').checked;
+
+            const isDark = state.posterTheme === 'obsidian';
+            const isBleed = state.posterTheme === 'bleed';
+
+            // 1. Paper Background
+            ctx.fillStyle = isDark ? '#0d1117' : '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            if (isBleed) {
+                const barcodeBmp = buildBarcodeCanvas(W, H);
+                ctx.drawImage(barcodeBmp, 0, 0, W, H);
+                return;
+            }
+
+            // 2. Layout Margins (proportional to page size)
+            const marginX = W * 0.075;
+            const marginTop = H * 0.09;
+            const footerHeight = H * 0.19;
+            const barX = marginX;
+            const barY = marginTop;
+            const barW = W - marginX * 2;
+            const barH = H - marginTop - footerHeight;
+
+            // 3. Barcode Artwork
+            const barcodeBmp = buildBarcodeCanvas(Math.round(barW), Math.round(barH));
+            ctx.drawImage(barcodeBmp, barX, barY, barW, barH);
+
+            // Crisp hairline border around artwork
+            ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.14)';
+            ctx.lineWidth = Math.max(1, scale * 0.35);
+            ctx.strokeRect(barX, barY, barW, barH);
+
+            // 4. Typography Footer
+            const textColor = isDark ? '#f1f5f9' : '#0f172a';
+            const mutedColor = isDark ? '#7c8b9e' : '#64748b';
+            const textBaseY = barY + barH + footerHeight * 0.42;
+
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'left';
+            ctx.font = `700 ${Math.round(scale * 7.2)}px "JetBrains Mono", monospace`;
+            ctx.fillText(title, barX, textBaseY);
+
+            if (subtitle) {
+                ctx.fillStyle = mutedColor;
+                ctx.font = `400 ${Math.round(scale * 3.8)}px "JetBrains Mono", monospace`;
+                ctx.fillText(subtitle, barX, textBaseY + scale * 6.5);
+            }
+
+            // 5. Right-aligned Palette Swatches & Film Metadata
+            if (showMeta) {
+                const metaText = `${formatTime(state.duration)}  •  ${state.solidColors.length} FRAMES`;
+                ctx.fillStyle = mutedColor;
+                ctx.textAlign = 'right';
+                ctx.font = `500 ${Math.round(scale * 3.4)}px "JetBrains Mono", monospace`;
+                ctx.fillText(metaText, barX + barW, textBaseY + scale * 6.5);
+
+                // Draw 6 palette circles right-aligned above metadata
+                const dotR = scale * 2.3;
+                const gap = scale * 6.2;
+                const startDotX = (barX + barW) - (state.palette.length - 1) * gap - dotR;
+                const dotY = textBaseY - scale * 2.2;
+
+                state.palette.forEach((c, idx) => {
+                    ctx.beginPath();
+                    ctx.arc(startDotX + idx * gap, dotY, dotR, 0, Math.PI * 2);
+                    ctx.fillStyle = c.hex;
+                    ctx.fill();
+                    ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.15)';
+                    ctx.lineWidth = scale * 0.25;
+                    ctx.stroke();
+                });
+            }
+        }
+
+        /* =====================================================================
+           PRINT-READY PDF EXPORT (Vector Rectangles or High-DPI Raster)
+           ===================================================================== */
+        function exportPDF() {
+            if (!state.hasResult) {
+                showToast('Generate a barcode before exporting PDF.', 'error');
+                return;
+            }
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('PDF library still loading. Please try again in a second.', 'error');
+                return;
+            }
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const sizeKey = document.getElementById('studio-size').value;
+                const spec = PAPER_SIZES[sizeKey];
+
+                const doc = new jsPDF({
+                    orientation: spec.orientation,
+                    unit: 'mm',
+                    format: [spec.w, spec.h],
+                    compress: true
+                });
+
+                const W = spec.w;
+                const H = spec.h;
+                const title = (document.getElementById('studio-title').value || 'UNTITLED FILM').toUpperCase();
+                const subtitle = (document.getElementById('studio-subtitle').value || '').toUpperCase();
+                const showMeta = document.getElementById('studio-show-meta').checked;
+
+                const isDark = state.posterTheme === 'obsidian';
+                const isBleed = state.posterTheme === 'bleed';
+
+                // 1. Paper Background
+                if (isDark) {
+                    doc.setFillColor(13, 17, 23);
+                    doc.rect(0, 0, W, H, 'F');
+                } else {
+                    doc.setFillColor(255, 255, 255);
+                    doc.rect(0, 0, W, H, 'F');
+                }
+
+                // Helper to draw barcode either as crisp PDF vector strips or high-DPI slice image
+                const drawBarcodeInPdf = (x, y, w, h) => {
+                    if (state.renderMode === 'solid') {
+                        const n = state.solidColors.length;
+                        const stripW = w / n;
+                        // Slight overlap (+0.08mm) prevents white anti-aliasing hairlines in PDF viewers
+                        for (let i = 0; i < n; i++) {
+                            const c = state.solidColors[i];
+                            doc.setFillColor(c.r, c.g, c.b);
+                            doc.rect(x + i * stripW, y, stripW + 0.08, h, 'F');
+                        }
+                    } else {
+                        // High-resolution 2400px lossless PNG slice image embedded in PDF
+                        const hiResCanvas = buildBarcodeCanvas(2400, 1400);
+                        const dataUrl = hiResCanvas.toDataURL('image/png');
+                        doc.addImage(dataUrl, 'PNG', x, y, w, h, undefined, 'FAST');
+                    }
+                };
+
+                if (isBleed) {
+                    drawBarcodeInPdf(0, 0, W, H);
+                } else {
+                    const marginX = W * 0.075;
+                    const marginTop = H * 0.09;
+                    const footerHeight = H * 0.19;
+                    const barX = marginX;
+                    const barY = marginTop;
+                    const barW = W - marginX * 2;
+                    const barH = H - marginTop - footerHeight;
+
+                    // 2. Barcode Artwork
+                    drawBarcodeInPdf(barX, barY, barW, barH);
+
+                    // Hairline frame around barcode
+                    doc.setDrawColor(isDark ? 45 : 220, isDark ? 55 : 226, isDark ? 68 : 232);
+                    doc.setLineWidth(0.25);
+                    doc.rect(barX, barY, barW, barH, 'S');
+
+                    // 3. Typography Footer (Courier bold/normal built-in PDF monospace)
+                    const textBaseY = barY + barH + footerHeight * 0.42;
+
+                    doc.setFont('courier', 'bold');
+                    doc.setFontSize(20);
+                    if (isDark) doc.setTextColor(241, 245, 249);
+                    else doc.setTextColor(15, 23, 42);
+                    doc.text(title, barX, textBaseY);
+
+                    if (subtitle) {
+                        doc.setFont('courier', 'normal');
+                        doc.setFontSize(10.5);
+                        if (isDark) doc.setTextColor(124, 139, 158);
+                        else doc.setTextColor(100, 116, 139);
+                        doc.text(subtitle, barX, textBaseY + 6.5);
+                    }
+
+                    // 4. Right-Aligned Swatches + Runtime Metadata
+                    if (showMeta) {
+                        const metaText = `${formatTime(state.duration)}  •  ${state.solidColors.length} FRAMES`;
+                        doc.setFont('courier', 'normal');
+                        doc.setFontSize(9.5);
+                        if (isDark) doc.setTextColor(124, 139, 158);
+                        else doc.setTextColor(100, 116, 139);
+                        doc.text(metaText, barX + barW, textBaseY + 6.5, { align: 'right' });
+
+                        const dotR = 2.3;
+                        const gap = 6.2;
+                        const startDotX = (barX + barW) - (state.palette.length - 1) * gap - dotR;
+                        const dotY = textBaseY - 2.2;
+
+                        state.palette.forEach((c, idx) => {
+                            doc.setFillColor(c.r, c.g, c.b);
+                            doc.setDrawColor(isDark ? 70 : 200, isDark ? 80 : 205, isDark ? 95 : 215);
+                            doc.setLineWidth(0.2);
+                            doc.circle(startDotX + idx * gap, dotY, dotR, 'FD');
+                        });
+                    }
+                }
+
+                // Trigger browser PDF download
+                const safeFileSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'movie_barcode';
+                doc.save(`${safeFileSlug}_barcode_${sizeKey}.pdf`);
+                showToast('Printable PDF downloaded successfully!', 'success');
+
+            } catch (err) {
+                console.error(err);
+                showToast(`Failed to generate PDF: ${err.message}`, 'error');
+            }
+        }
+
+        function exportPNG() {
+            if (!state.hasResult) return;
+            renderPosterPreview();
+            const canvas = document.getElementById('poster-preview-canvas');
+            const title = (document.getElementById('studio-title').value || 'movie_barcode').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+            const link = document.createElement('a');
+            link.download = `${title}_poster.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('High-res PNG saved.', 'success');
+        }
+
+        // Redraw preview cleanly on viewport resize
+        window.addEventListener('resize', () => {
+            if (state.hasResult && !document.getElementById('view-studio').classList.contains('hidden')) {
+                renderPosterPreview();
+            }
+        });
+    </script>
+</body>
+</html>
