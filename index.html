@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ChromaFrame // Movie Barcode PDF Studio</title>
+    <title> ChromoFrame</title>
+
+    <!-- Browser Tab Favicon (Inline SVG matching the rounded dark-blue logo badge) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='1' y='1' width='34' height='34' rx='10' fill='%230e1b28' stroke='%230ea5e9' stroke-opacity='0.45' stroke-width='2'/%3E%3Cg transform='translate(6,6)' fill='none' stroke='%2338bdf8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='3'/%3E%3Cline x1='6' y1='4' x2='6' y2='20'/%3E%3Cline x1='10' y1='4' x2='10' y2='20'/%3E%3Cline x1='14' y1='4' x2='14' y2='20'/%3E%3Cline x1='18' y1='4' x2='18' y2='20'/%3E%3C/g%3E%3C/svg%3E">
 
     <!-- Tailwind CSS for responsive layout and utility styling -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -251,21 +254,14 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="text-xl font-bold tracking-tight text-slate-100">ChromaFrame</h1>
-                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-amber-500/10 border border-amber-500/40 text-amber-400">
-                            LOCKED
-                        </span>
+                        <h1 class="text-xl font-bold tracking-tight text-slate-100">ChromoFrame Login Page</h1>
                     </div>
-                    <p class="text-xs text-[#7c8b9e] mt-0.5">Private Movie Barcode Studio</p>
                 </div>
             </div>
 
             <!-- Login Form -->
             <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
                 <div>
-                    <label for="auth-password-input" class="block text-[11px] uppercase tracking-widest text-[#7c8b9e] mb-2">
-                        Access Password
-                    </label>
                     <div class="relative">
                         <input
                             type="password"
@@ -304,8 +300,7 @@
 
             <!-- Device Persistence Note -->
             <div class="mt-6 pt-4 border-t border-[#1c2430] flex items-center justify-between text-[11px] text-[#64748b]">
-                <span>Device remembered after login</span>
-                <span class="text-emerald-400/90">100% Local Processing</span>
+                <span>After entering the correct password, your device will be remembered for future logins. You'll have no need to re-enter it each time.</span>
             </div>
         </div>
     </div>
@@ -331,38 +326,20 @@
                 </div>
                 <div>
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">ChromaFrame</h1>
-                        <span id="header-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wider uppercase bg-emerald-500/10 border border-emerald-500/40 text-emerald-400">
-                            <span id="header-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                            <span id="header-status-text">READY</span>
-                        </span>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">ChromoFrame</h1>
                     </div>
-                    <p class="text-xs sm:text-sm text-[#7c8b9e] mt-0.5">Client-Side MP4 Barcode Extractor &amp; PDF Poster Studio</p>
                 </div>
             </div>
 
             <!-- Right Header Action Pills (Matching Screenshot Top-Right Buttons) -->
             <div class="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
-                <!-- Instant Sample Demo Pill -->
-                <button id="btn-demo" onclick="loadSampleDemo()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0e201b] border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/20 transition cursor-pointer">
-                    <span aria-hidden="true">🎬</span>
-                    <span>Sample Film</span>
-                </button>
-
+                
                 <!-- Lock Device Button (Clears remembered login on this device) -->
                 <button onclick="lockDevice()" title="Lock this device and require password on next visit" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0f241f] border border-emerald-500/45 text-emerald-300 hover:bg-emerald-500/20 transition cursor-pointer">
                     <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 5a3 3 0 1 1 6 0v3H9V7z"/>
                     </svg>
                     <span>Lock</span>
-                </button>
-
-                <!-- Compact Info / Reset Square Icon Button (Matching Amber Sun Icon Button) -->
-                <button onclick="toggleHowItWorks()" title="How Fast Processing Works" class="w-10 h-10 rounded-xl bg-[#141b24] border border-[#253040] hover:border-amber-400/50 flex items-center justify-center text-amber-400 transition cursor-pointer shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
-                    </svg>
                 </button>
             </div>
         </header>
@@ -376,8 +353,6 @@
                 <span>INPUT MP4</span>
                 <span id="badge-upload" class="pill-badge">STEP 1</span>
             </button>
-
-            <div class="w-px h-6 bg-[#202936] shrink-0"></div>
 
             <button id="tab-process" onclick="switchTab('process')" class="nav-pill flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold tracking-wide cursor-pointer" disabled>
                 <span aria-hidden="true">⚡</span>
@@ -445,17 +420,6 @@
                 </div>
             </div>
         </section>
-
-        <!-- Collapsible Engine Info Drawer (Toggled via top-right amber button) -->
-        <div id="info-drawer" class="hidden mb-5 dash-card p-4 border-amber-500/30 bg-[#141920]">
-            <div class="flex items-start justify-between gap-4">
-                <div class="text-xs text-slate-300 space-y-1.5 leading-relaxed">
-                    <p class="font-semibold text-amber-400 uppercase tracking-wider">⚡ Hardware-Accelerated Client Pipeline</p>
-                    <p>Unlike slow WebAssembly decoders that copy gigabytes into RAM, ChromaFrame streams your local <code class="text-emerald-400">.mp4</code> directly through your browser's native GPU video decoder and seeks to evenly spaced timestamps. A full 2-hour HD movie extracts 600 frames in roughly <strong>30–90 seconds</strong>, automatically crops black cinema letterbox bars, runs K-Means palette clustering, and exports a crisp, print-ready <strong>PDF poster</strong>.</p>
-                </div>
-                <button onclick="toggleHowItWorks()" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg border border-[#253040] cursor-pointer">✕</button>
-            </div>
-        </div>
 
         <!-- =========================================================
              MAIN WORKSPACE VIEWS
@@ -933,10 +897,6 @@
             logEl.scrollTop = logEl.scrollHeight;
         }
 
-        function toggleHowItWorks() {
-            document.getElementById('info-drawer').classList.toggle('hidden');
-        }
-
         function switchTab(tabName) {
             const views = ['upload', 'process', 'studio'];
             views.forEach(v => {
@@ -1368,71 +1328,6 @@
                 chip.innerHTML = `<span class="w-3 h-3 rounded-full border border-white/20" style="background:${c.hex}"></span><span>${c.hex}</span>`;
                 container.appendChild(chip);
             });
-        }
-
-        /* =====================================================================
-           INSTANT SAMPLE DEMO GENERATOR (Test PDF Studio Without an MP4)
-           ===================================================================== */
-        function loadSampleDemo() {
-            if (state.isProcessing) {
-                showToast('Cannot load sample while an extraction is running.', 'error');
-                return;
-            }
-
-            // Simulates a rich cinematic color arc (inspired by sci-fi/grand cinema acts)
-            const acts = [
-                { r: 24, g: 34, b: 56 },    // Act 1: Cold twilight opening
-                { r: 224, g: 138, b: 122 }, // Warm pastel interiors
-                { r: 201, g: 160, b: 196 }, // Lavenders & magentas
-                { r: 42, g: 82, b: 92 },    // Moody teal tension
-                { r: 214, g: 112, b: 58 },  // Golden desert climax
-                { r: 18, g: 24, b: 36 }     // Quiet midnight epilogue
-            ];
-
-            const count = 480;
-            state.solidColors = [];
-            state.verticalSlices = [];
-            state.duration = 6420; // 01:47:00
-            state.targetStrips = count;
-
-            for (let i = 0; i < count; i++) {
-                const pos = (i / (count - 1)) * (acts.length - 1);
-                const idx = Math.min(acts.length - 2, Math.floor(pos));
-                const frac = pos - idx;
-                const a = acts[idx];
-                const b = acts[idx + 1];
-
-                // Scene cut jitter
-                const scenePulse = Math.sin(i * 0.22) * 22 + Math.cos(i * 0.07) * 16;
-                const r = Math.max(8, Math.min(248, Math.round(a.r + (b.r - a.r) * frac + scenePulse)));
-                const g = Math.max(8, Math.min(248, Math.round(a.g + (b.g - a.g) * frac + scenePulse * 0.7)));
-                const bl = Math.max(8, Math.min(248, Math.round(a.b + (b.b - a.b) * frac + scenePulse * 0.5)));
-
-                state.solidColors.push({ r, g, b: bl, hex: rgbToHex(r, g, bl) });
-
-                // Build realistic vertical horizon gradient for Vertical Slice mode
-                const slice = new Uint8ClampedArray(SLICE_HEIGHT * 4);
-                for (let y = 0; y < SLICE_HEIGHT; y++) {
-                    const vGrad = (y / SLICE_HEIGHT - 0.5) * 48;
-                    slice[y * 4]     = Math.max(0, Math.min(255, Math.round(r - vGrad)));
-                    slice[y * 4 + 1] = Math.max(0, Math.min(255, Math.round(g - vGrad * 0.8)));
-                    slice[y * 4 + 2] = Math.max(0, Math.min(255, Math.round(bl + vGrad * 0.5)));
-                    slice[y * 4 + 3] = 255;
-                }
-                state.verticalSlices.push(slice);
-            }
-
-            state.palette = extractDominantPalette(state.solidColors, 6);
-            state.hasResult = true;
-
-            syncTitleInputs('THE GRAND CHROMATIC');
-            document.getElementById('studio-subtitle').value = 'DEMO SEQUENCE • 2026';
-            document.getElementById('kpi-duration').textContent = formatTime(state.duration);
-            document.getElementById('kpi-filemeta').textContent = 'Simulated Demo Stream';
-            document.getElementById('kpi-frames').innerHTML = `${count} <span class="text-sm font-normal text-[#64748b]">/ ${count}</span>`;
-            document.getElementById('tab-process').disabled = false;
-
-            finalizeAndOpenStudio('0.1s');
         }
 
         /* =====================================================================
