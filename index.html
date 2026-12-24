@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> ChromoFrame</title>
+    <title>ChromoFrame</title>
 
     <!-- Browser Tab Favicon (Inline SVG matching the rounded dark-blue logo badge) -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='1' y='1' width='34' height='34' rx='10' fill='%230e1b28' stroke='%230ea5e9' stroke-opacity='0.45' stroke-width='2'/%3E%3Cg transform='translate(6,6)' fill='none' stroke='%2338bdf8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='3'/%3E%3Cline x1='6' y1='4' x2='6' y2='20'/%3E%3Cline x1='10' y1='4' x2='10' y2='20'/%3E%3Cline x1='14' y1='4' x2='14' y2='20'/%3E%3Cline x1='18' y1='4' x2='18' y2='20'/%3E%3C/g%3E%3C/svg%3E">
@@ -101,20 +101,6 @@
             border-color: rgba(16, 185, 129, 0.65);
             color: #ffffff;
             box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.12) inset;
-        }
-        .nav-pill .pill-badge {
-            background-color: #1a222e;
-            border: 1px solid #273244;
-            color: #94a3b8;
-            border-radius: 9999px;
-            padding: 2px 8px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-        .nav-pill.active .pill-badge {
-            background-color: rgba(16, 185, 129, 0.18);
-            border-color: rgba(16, 185, 129, 0.45);
-            color: #34d399;
         }
         .nav-pill:disabled {
             opacity: 0.45;
@@ -294,7 +280,7 @@
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 5a3 3 0 1 1 6 0v3H9V7z"/>
                     </svg>
-                    <span>Unlock Studio</span>
+                    <span>Log In</span>
                 </button>
             </form>
 
@@ -312,7 +298,7 @@
              TOP HEADER BAR (Inspired by SnowFlake Dashboard Header)
              ========================================================= -->
         <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#1c2430]">
-            <!-- Brand Identity + Live Sync Badge -->
+            <!-- Brand Identity -->
             <div class="flex items-start sm:items-center gap-3.5">
                 <!-- Geometric Film-Prism / Ice-Blue Icon -->
                 <div class="shrink-0 w-10 h-10 rounded-xl bg-[#0e1b28] border border-sky-500/25 flex items-center justify-center text-sky-400">
@@ -331,9 +317,8 @@
                 </div>
             </div>
 
-            <!-- Right Header Action Pills (Matching Screenshot Top-Right Buttons) -->
+            <!-- Right Header Action Pills -->
             <div class="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
-                
                 <!-- Lock Device Button (Clears remembered login on this device) -->
                 <button onclick="lockDevice()" title="Lock this device and require password on next visit" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0f241f] border border-emerald-500/45 text-emerald-300 hover:bg-emerald-500/20 transition cursor-pointer">
                     <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
@@ -472,7 +457,6 @@
                     <div class="space-y-5">
                         <div class="flex items-center justify-between">
                             <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">2. Scan Parameters</h2>
-                            <span class="text-[11px] text-emerald-400 font-semibold">GPU ASSIST</span>
                         </div>
 
                         <!-- Density Selector -->
@@ -498,12 +482,32 @@
                         <div>
                             <label class="block text-[11px] uppercase tracking-wider text-[#7c8b9e] mb-2">Trim Credits &amp; Black Margins</label>
                             <div class="grid grid-cols-2 gap-2" id="trim-group">
-                                <button type="button" onclick="setTrim(true, this)" class="seg-btn selected cursor-pointer">Auto-Crop Bars</button>
+                                <button type="button" onclick="setTrim(true, this)" class="seg-btn selected cursor-pointer">Crop Bars</button>
                                 <button type="button" onclick="setTrim(false, this)" class="seg-btn cursor-pointer">Full Raw Frame</button>
                             </div>
                             <p class="text-[11px] text-[#64748b] mt-2 leading-relaxed">
-                                Auto-crop ignores top/bottom widescreen letterbox bars and trims the first/last 1.5% credits for cleaner color accuracy.
+                                Crop Bars ignores top/bottom widescreen letterbox bars. Timeline trim removes intro/outro credits (1.5% auto or custom percentages).
                             </p>
+
+                            <!-- Timeline Trim Mode & Manual Percentage Inputs -->
+                            <div class="mt-3 pt-3 border-t border-[#1e2734]">
+                                <label class="block text-[11px] uppercase tracking-wider text-[#7c8b9e] mb-2">Timeline Trim (Start / End %)</label>
+                                <div class="grid grid-cols-2 gap-2 mb-2.5" id="trim-mode-group">
+                                    <button type="button" onclick="setTrimMode('auto', this)" class="seg-btn selected cursor-pointer">Auto (1.5%)</button>
+                                    <button type="button" onclick="setTrimMode('manual', this)" class="seg-btn cursor-pointer">Manual</button>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label for="trim-start-pct" class="block text-[10px] uppercase tracking-wider text-[#7c8b9e] mb-1">Start (%)</label>
+                                        <input type="number" id="trim-start-pct" min="0" max="99" step="0.1" value="1.5" disabled oninput="handleTrimPctInput()" class="dash-input opacity-50 cursor-not-allowed">
+                                    </div>
+                                    <div>
+                                        <label for="trim-end-pct" class="block text-[10px] uppercase tracking-wider text-[#7c8b9e] mb-1">End (%)</label>
+                                        <input type="number" id="trim-end-pct" min="0" max="99" step="0.1" value="1.5" disabled oninput="handleTrimPctInput()" class="dash-input opacity-50 cursor-not-allowed">
+                                    </div>
+                                </div>
+                                <p id="trim-preview-info" class="hidden text-[11px] text-[#64748b] mt-1.5"></p>
+                            </div>
                         </div>
 
                         <!-- Custom Title Pre-fill -->
@@ -613,7 +617,7 @@
                         <!-- Director / Year Subtitle -->
                         <div>
                             <label for="studio-subtitle" class="block text-[11px] uppercase tracking-wider text-[#7c8b9e] mb-1.5">Subtitle (Director / Year)</label>
-                            <input type="text" id="studio-subtitle" class="dash-input" placeholder="e.g. WES ANDERSON • 2014" oninput="renderPosterPreview()">
+                            <input type="text" id="studio-subtitle" class="dash-input" value="DIRECTOR • YEAR" placeholder="e.g. WES ANDERSON • 2014" oninput="renderPosterPreview()">
                         </div>
 
                         <!-- Render Style -->
@@ -677,19 +681,20 @@
         </main>
     </div>
 
-    <!-- Hidden Native Video & Offscreen Canvas Elements for Zero-RAM Hardware Decoding -->
-    <video id="hidden-video" class="hidden" muted playsinline preload="metadata"></video>
+    <!-- Offscreen Native Video & Sampling Canvas (Kept rendered at 1x1 offscreen so Safari/mobile always decodes frames) -->
+    <video
+        id="hidden-video"
+        muted
+        playsinline
+        preload="auto"
+        style="position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none;"
+    ></video>
     <canvas id="sample-canvas" class="hidden"></canvas>
 
     <script>
         /* =====================================================================
            ACCESS GATE & PERSISTENT DEVICE AUTHENTICATION
            ===================================================================== */
-        // HOW TO SET YOUR PRIVATE PASSWORD BEFORE DEPLOYING:
-        // 1. Open this page in your browser, press F12 -> Console, and run:
-        //      await generatePasswordHash('YourSecretPassword')
-        // 2. Paste the returned 64-character hex string into AUTH_PASSWORD_HASH below.
-        // 3. Set TEMP_SETUP_PASSWORD = '' so no plaintext password exists in the file.
         const AUTH_PASSWORD_HASH = 'cd97ea7a40208ee67ed57d3c1eca7d8dcf4b587d439c53ea97e25600ca394c37';
         const TEMP_SETUP_PASSWORD = '';
         const AUTH_STORAGE_KEY = 'chromaframe_device_auth_v1';
@@ -782,7 +787,6 @@
             if (isValid) {
                 errEl.classList.add('hidden');
                 try {
-                    // Persist auth token in localStorage so this device stays unlocked permanently
                     localStorage.setItem(AUTH_STORAGE_KEY, expectedToken);
                 } catch (storageErr) {
                     console.warn('localStorage unavailable:', storageErr);
@@ -793,7 +797,7 @@
                 errEl.textContent = 'Access denied — incorrect password.';
                 errEl.classList.remove('hidden');
                 cardEl.classList.remove('auth-shake');
-                void cardEl.offsetWidth; // Force reflow to re-trigger shake animation
+                void cardEl.offsetWidth;
                 cardEl.classList.add('auth-shake');
                 input.select();
             }
@@ -826,6 +830,9 @@
             videoHeight: 0,
             targetStrips: 600,
             autoCrop: true,
+            trimMode: 'auto',     // 'auto' (1.5% / 1.5%) | 'manual'
+            trimStartPct: 1.5,
+            trimEndPct: 1.5,
             isProcessing: false,
             cancelRequested: false,
 
@@ -860,10 +867,16 @@
         const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
 
         /* =====================================================================
-           UI UTILITIES & TOAST NOTIFICATIONS (No alert()/confirm())
+           UI UTILITIES & TOAST NOTIFICATIONS (Null-Safe)
            ===================================================================== */
+        function setTextIfExists(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        }
+
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const el = document.createElement('div');
             el.className = `toast-msg ${type}`;
             el.textContent = message;
@@ -876,13 +889,14 @@
         }
 
         function setHeaderStatus(text, isBusy = false) {
-            document.getElementById('header-status-text').textContent = text;
+            setTextIfExists('header-status-text', text);
             const dot = document.getElementById('header-status-dot');
-            dot.classList.toggle('animate-pulse', isBusy);
+            if (dot) dot.classList.toggle('animate-pulse', isBusy);
         }
 
         function appendLog(msg) {
             const logEl = document.getElementById('proc-log');
+            if (!logEl) return;
             const line = document.createElement('div');
             line.textContent = `> ${msg}`;
             logEl.appendChild(line);
@@ -892,8 +906,10 @@
         function switchTab(tabName) {
             const views = ['upload', 'process', 'studio'];
             views.forEach(v => {
-                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tabName);
-                document.getElementById(`tab-${v}`).classList.toggle('active', v === tabName);
+                const viewEl = document.getElementById(`view-${v}`);
+                const tabEl = document.getElementById(`tab-${v}`);
+                if (viewEl) viewEl.classList.toggle('hidden', v !== tabName);
+                if (tabEl) tabEl.classList.toggle('active', v === tabName);
             });
             if (tabName === 'studio' && state.hasResult) {
                 renderPosterPreview();
@@ -931,8 +947,8 @@
         function syncTitleInputs(val) {
             const pre = document.getElementById('input-title-pre');
             const studio = document.getElementById('studio-title');
-            if (pre.value !== val) pre.value = val;
-            if (studio.value !== val) studio.value = val;
+            if (pre && pre.value !== val) pre.value = val;
+            if (studio && studio.value !== val) studio.value = val;
         }
 
         /* =====================================================================
@@ -943,12 +959,12 @@
             document.querySelectorAll('#density-group .seg-btn').forEach(b => b.classList.remove('selected'));
             btn.classList.add('selected');
 
-            const labelMap = { 360: 'Fast Poster Density', 600: 'Balanced Poster Density', 1000: 'Ultra Print Density' };
+            const labelMap = { 360: 'Low Image Density', 600: 'Balanced Image Density', 1000: 'High Image Density' };
             document.getElementById('kpi-frames').innerHTML = `0 <span class="text-sm font-normal text-[#64748b]">/ ${strips}</span>`;
-            document.getElementById('kpi-density').textContent = labelMap[strips] || 'Custom Density';
+            setTextIfExists('kpi-density', labelMap[strips] || 'Custom Density');
             if (state.file) {
                 const estSec = Math.round(strips * 0.085);
-                document.getElementById('kpi-eta').textContent = estSec >= 60 ? `~${(estSec / 60).toFixed(1)}m` : `~${estSec}s`;
+                setTextIfExists('kpi-eta', estSec >= 60 ? `~${(estSec / 60).toFixed(1)}m` : `~${estSec}s`);
             }
         }
 
@@ -956,6 +972,80 @@
             state.autoCrop = enabled;
             document.querySelectorAll('#trim-group .seg-btn').forEach(b => b.classList.remove('selected'));
             btn.classList.add('selected');
+        }
+
+        function setTrimMode(mode, btn) {
+            state.trimMode = mode;
+            document.querySelectorAll('#trim-mode-group .seg-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+
+            const startInput = document.getElementById('trim-start-pct');
+            const endInput = document.getElementById('trim-end-pct');
+            const isAuto = mode === 'auto';
+
+            if (startInput && endInput) {
+                startInput.disabled = isAuto;
+                endInput.disabled = isAuto;
+                startInput.classList.toggle('opacity-50', isAuto);
+                startInput.classList.toggle('cursor-not-allowed', isAuto);
+                endInput.classList.toggle('opacity-50', isAuto);
+                endInput.classList.toggle('cursor-not-allowed', isAuto);
+                startInput.value = isAuto ? '1.5' : String(state.trimStartPct);
+                endInput.value = isAuto ? '1.5' : String(state.trimEndPct);
+            }
+            updateTrimPreview();
+        }
+
+        function handleTrimPctInput() {
+            const startInput = document.getElementById('trim-start-pct');
+            const endInput = document.getElementById('trim-end-pct');
+            if (startInput && startInput.value !== '') {
+                const parsedStart = parseFloat(startInput.value);
+                if (isFinite(parsedStart)) state.trimStartPct = parsedStart;
+            } else {
+                state.trimStartPct = 0;
+            }
+            if (endInput && endInput.value !== '') {
+                const parsedEnd = parseFloat(endInput.value);
+                if (isFinite(parsedEnd)) state.trimEndPct = parsedEnd;
+            } else {
+                state.trimEndPct = 0;
+            }
+            updateTrimPreview();
+        }
+
+        function getTrimPercentages() {
+            if (state.trimMode === 'auto') {
+                return { startPct: 1.5, endPct: 1.5, valid: true };
+            }
+            const startInput = document.getElementById('trim-start-pct');
+            const endInput = document.getElementById('trim-end-pct');
+            const rawStart = startInput && startInput.value !== '' ? parseFloat(startInput.value) : 0;
+            const rawEnd = endInput && endInput.value !== '' ? parseFloat(endInput.value) : 0;
+            const valid = isFinite(rawStart) && isFinite(rawEnd) && rawStart >= 0 && rawEnd >= 0 && (rawStart + rawEnd < 100);
+            const startPct = isFinite(rawStart) ? Math.max(0, Math.min(99.9, rawStart)) : 0;
+            const endPct = isFinite(rawEnd) ? Math.max(0, Math.min(99.9, rawEnd)) : 0;
+            return { startPct, endPct, valid };
+        }
+
+        function updateTrimPreview() {
+            const infoEl = document.getElementById('trim-preview-info');
+            if (!infoEl) return;
+            if (!state.file || !isFinite(state.duration) || state.duration <= 0) {
+                infoEl.classList.add('hidden');
+                return;
+            }
+            const { startPct, endPct, valid } = getTrimPercentages();
+            infoEl.classList.remove('hidden');
+            if (!valid) {
+                infoEl.className = 'text-[11px] text-red-400 mt-1.5';
+                infoEl.textContent = 'Trim percentages must be ≥ 0 and sum to less than 100%.';
+                return;
+            }
+            const startSec = state.duration * (startPct / 100);
+            const endSec = state.duration * (1 - endPct / 100);
+            infoEl.className = 'text-[11px] text-[#64748b] mt-1.5';
+            infoEl.textContent = `Scan range: ${formatTime(startSec)} → ${formatTime(endSec)}`;
         }
 
         function setRenderMode(mode, btn) {
@@ -992,6 +1082,8 @@
         fileInput.addEventListener('change', (e) => {
             if (e.target.files && e.target.files.length > 0) {
                 handleSelectedFile(e.target.files[0]);
+                // Allow re-selecting the same file later if desired
+                fileInput.value = '';
             }
         });
 
@@ -1016,17 +1108,14 @@
             state.file = file;
             state.objectUrl = URL.createObjectURL(file);
 
-            // Probe metadata via native HTML5 video element
-            hiddenVideo.src = state.objectUrl;
-            hiddenVideo.load();
-
+            // Attach listeners BEFORE setting src/load to avoid metadata race conditions
             hiddenVideo.onloadedmetadata = () => {
                 state.duration = hiddenVideo.duration;
                 state.videoWidth = hiddenVideo.videoWidth;
                 state.videoHeight = hiddenVideo.videoHeight;
 
-                if (!isFinite(state.duration) || state.duration <= 0) {
-                    showToast('Could not read MP4 duration. Ensure the file uses standard H.264/MP4 encoding.', 'error');
+                if (!isFinite(state.duration) || state.duration <= 0 || state.videoWidth === 0 || state.videoHeight === 0) {
+                    showToast('Could not read MP4 video stream. Ensure the file uses standard H.264/MP4 encoding.', 'error');
                     return;
                 }
 
@@ -1035,17 +1124,20 @@
 
                 // Populate UI & KPI cards
                 document.getElementById('loaded-file-bar').classList.remove('hidden');
-                document.getElementById('loaded-filename').textContent = file.name;
-                document.getElementById('loaded-fileinfo').textContent =
-                    `${formatTime(state.duration)} • ${formatBytes(file.size)} • ${state.videoWidth}×${state.videoHeight}`;
+                setTextIfExists('loaded-filename', file.name);
+                setTextIfExists(
+                    'loaded-fileinfo',
+                    `${formatTime(state.duration)} • ${formatBytes(file.size)} • ${state.videoWidth}×${state.videoHeight}`
+                );
 
-                document.getElementById('kpi-duration').textContent = formatTime(state.duration);
-                document.getElementById('kpi-filemeta').textContent = `${formatBytes(file.size)} • ${state.videoWidth}×${state.videoHeight}`;
+                setTextIfExists('kpi-duration', formatTime(state.duration));
+                setTextIfExists('kpi-filemeta', `${formatBytes(file.size)} • ${state.videoWidth}×${state.videoHeight}`);
                 document.getElementById('kpi-frames').innerHTML = `0 <span class="text-sm font-normal text-[#64748b]">/ ${state.targetStrips}</span>`;
 
                 const estSec = Math.max(5, Math.round(state.targetStrips * 0.085));
-                document.getElementById('kpi-eta').textContent = estSec >= 60 ? `~${(estSec / 60).toFixed(1)}m` : `~${estSec}s`;
-                document.getElementById('badge-upload').textContent = 'LOADED';
+                setTextIfExists('kpi-eta', estSec >= 60 ? `~${(estSec / 60).toFixed(1)}m` : `~${estSec}s`);
+                setTextIfExists('badge-upload', 'LOADED');
+                updateTrimPreview();
 
                 showToast(`MP4 loaded (${formatTime(state.duration)}). Ready to extract.`, 'success');
             };
@@ -1053,6 +1145,9 @@
             hiddenVideo.onerror = () => {
                 showToast('Browser could not decode this MP4 codec (try H.264/AAC MP4).', 'error');
             };
+
+            hiddenVideo.src = state.objectUrl;
+            hiddenVideo.load();
         }
 
         /* =====================================================================
@@ -1060,6 +1155,14 @@
            ===================================================================== */
         function seekVideoTo(videoEl, timeInSeconds) {
             return new Promise((resolve) => {
+                const clamped = Math.max(0, Math.min(timeInSeconds, Math.max(0, videoEl.duration - 0.05)));
+
+                // If the video is already at this exact timestamp, 'seeked' will not fire
+                if (Math.abs(videoEl.currentTime - clamped) < 0.001 && videoEl.readyState >= 2) {
+                    resolve();
+                    return;
+                }
+
                 let settled = false;
                 const finish = () => {
                     if (settled) return;
@@ -1069,17 +1172,23 @@
                     resolve();
                 };
                 const onSeeked = () => finish();
-                // Guard timeout so a corrupted frame never stalls the whole run
-                const timer = setTimeout(finish, 1800);
+                const timer = setTimeout(finish, 2000);
 
                 videoEl.addEventListener('seeked', onSeeked, { once: true });
-                videoEl.currentTime = timeInSeconds;
+                videoEl.currentTime = clamped;
             });
         }
 
         async function startExtraction() {
             if (!state.file || !isFinite(state.duration) || state.duration <= 0) {
                 showToast('Please select a valid .MP4 file first.', 'error');
+                return;
+            }
+
+            // Validate timeline trim percentages before starting extraction
+            const trim = getTrimPercentages();
+            if (!trim.valid) {
+                showToast('Trim percentages must be non-negative and sum to less than 100%.', 'error');
                 return;
             }
 
@@ -1098,9 +1207,9 @@
             // Reset progress visuals
             document.getElementById('proc-log').innerHTML = '';
             document.getElementById('proc-progress-bar').style.width = '0%';
-            document.getElementById('proc-pct-label').textContent = '0%';
-            document.getElementById('badge-process').textContent = '0%';
-            document.getElementById('proc-heading').textContent = `Scanning ${state.file.name}...`;
+            setTextIfExists('proc-pct-label', '0%');
+            setTextIfExists('badge-process', '0%');
+            setTextIfExists('proc-heading', `Scanning ${state.file.name}...`);
 
             // Prepare offscreen sampling canvas (tiny resolution = ultra-fast CPU readback)
             const sampleW = 48;
@@ -1121,12 +1230,15 @@
             const thumbCanvas = document.getElementById('frame-thumb-canvas');
             const thumbCtx = thumbCanvas.getContext('2d');
 
-            // Compute start/end timeline bounds (trim 1.5% intro/outro credits when autoCrop is on)
-            const startTime = state.autoCrop ? state.duration * 0.015 : 0.1;
-            const endTime = state.autoCrop ? state.duration * 0.985 : Math.max(0.2, state.duration - 0.1);
+            // Compute start/end timeline bounds (1.5% auto trim or custom manual percentages)
+            const rawStart = state.duration * (trim.startPct / 100);
+            const rawEnd = state.duration * (1 - trim.endPct / 100);
+            const startTime = trim.startPct === 0 ? 0.1 : Math.min(rawStart, Math.max(0, state.duration - 0.1));
+            const endTime = trim.endPct === 0 ? Math.max(0.2, state.duration - 0.1) : Math.max(startTime + 0.1, rawEnd);
             const span = Math.max(0.1, endTime - startTime);
 
             appendLog(`Source: ${state.file.name} (${formatTime(state.duration)})`);
+            appendLog(`Trim: ${trim.startPct}% start (${formatTime(startTime)}) / ${trim.endPct}% end (${formatTime(endTime)})`);
             appendLog(`Extracting ${totalStrips} evenly-spaced frames using GPU video seek...`);
 
             const startClock = performance.now();
@@ -1136,7 +1248,7 @@
                     if (state.cancelRequested) {
                         appendLog('Extraction aborted by user.');
                         setHeaderStatus('ABORTED', false);
-                        document.getElementById('kpi-eta').textContent = 'STOPPED';
+                        setTextIfExists('kpi-eta', 'STOPPED');
                         state.isProcessing = false;
                         return;
                     }
@@ -1205,17 +1317,17 @@
                         const remainingSec = Math.max(0, Math.round((totalStrips - (i + 1)) / rate));
 
                         document.getElementById('proc-progress-bar').style.width = `${pct}%`;
-                        document.getElementById('proc-pct-label').textContent = `${pct}%`;
-                        document.getElementById('badge-process').textContent = `${pct}%`;
-                        document.getElementById('proc-current-ts').textContent = `Timestamp: ${formatTime(targetTime)}`;
-                        document.getElementById('proc-fps-rate').textContent = `${rate.toFixed(1)} frames/sec`;
+                        setTextIfExists('proc-pct-label', `${pct}%`);
+                        setTextIfExists('badge-process', `${pct}%`);
+                        setTextIfExists('proc-current-ts', `Timestamp: ${formatTime(targetTime)}`);
+                        setTextIfExists('proc-fps-rate', `${rate.toFixed(1)} frames/sec`);
                         document.getElementById('kpi-frames').innerHTML = `${i + 1} <span class="text-sm font-normal text-[#64748b]">/ ${totalStrips}</span>`;
-                        document.getElementById('kpi-eta').textContent = remainingSec > 0 ? `${remainingSec}s left` : 'DONE';
+                        setTextIfExists('kpi-eta', remainingSec > 0 ? `${remainingSec}s left` : 'DONE');
 
                         // Update thumbnail & swatch
                         thumbCtx.drawImage(hiddenVideo, 0, 0, thumbCanvas.width, thumbCanvas.height);
                         document.getElementById('current-swatch').style.backgroundColor = hex;
-                        document.getElementById('current-hex').textContent = hex;
+                        setTextIfExists('current-hex', hex);
 
                         // Yield to main thread so browser paints smoothly
                         await new Promise(r => requestAnimationFrame(r));
@@ -1252,9 +1364,9 @@
 
         function finalizeAndOpenStudio(elapsedLabel) {
             setHeaderStatus('SYNCED', false);
-            document.getElementById('kpi-eta').textContent = elapsedLabel;
-            document.getElementById('kpi-output-meta').textContent = 'Ready for PDF Download';
-            document.getElementById('badge-process').textContent = '100%';
+            setTextIfExists('kpi-eta', elapsedLabel);
+            setTextIfExists('kpi-output-meta', 'Ready for PDF Download');
+            setTextIfExists('badge-process', '100%');
             document.getElementById('tab-studio').disabled = false;
 
             renderPaletteSwatches();
@@ -1267,7 +1379,6 @@
            ===================================================================== */
         function extractDominantPalette(colors, k = 6) {
             if (!colors || colors.length === 0) return [];
-            // Initialize centroids evenly spaced across the film timeline
             let centroids = [];
             for (let i = 0; i < k; i++) {
                 const sample = colors[Math.floor((i / k) * colors.length)];
@@ -1339,7 +1450,6 @@
                     ctx.fillRect(i * stripW, 0, Math.ceil(stripW) + 0.5, targetHeight);
                 }
             } else {
-                // Render raw n x SLICE_HEIGHT pixel buffer then stretch smoothly to target size
                 const raw = document.createElement('canvas');
                 raw.width = n;
                 raw.height = SLICE_HEIGHT;
@@ -1373,7 +1483,7 @@
 
             const sizeKey = document.getElementById('studio-size').value;
             const spec = PAPER_SIZES[sizeKey];
-            document.getElementById('preview-dim-badge').textContent = spec.label;
+            setTextIfExists('preview-dim-badge', spec.label);
 
             const canvas = document.getElementById('poster-preview-canvas');
             const scale = 3.2; // High-DPI preview scale (px per mm)
@@ -1509,14 +1619,12 @@
                     if (state.renderMode === 'solid') {
                         const n = state.solidColors.length;
                         const stripW = w / n;
-                        // Slight overlap (+0.08mm) prevents white anti-aliasing hairlines in PDF viewers
                         for (let i = 0; i < n; i++) {
                             const c = state.solidColors[i];
                             doc.setFillColor(c.r, c.g, c.b);
                             doc.rect(x + i * stripW, y, stripW + 0.08, h, 'F');
                         }
                     } else {
-                        // High-resolution 2400px lossless PNG slice image embedded in PDF
                         const hiResCanvas = buildBarcodeCanvas(2400, 1400);
                         const dataUrl = hiResCanvas.toDataURL('image/png');
                         doc.addImage(dataUrl, 'PNG', x, y, w, h, undefined, 'FAST');
