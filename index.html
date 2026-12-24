@@ -349,21 +349,18 @@
              ========================================================= -->
         <nav class="flex items-center gap-3 py-4 border-b border-[#1c2430] overflow-x-auto" aria-label="Workflow Steps">
             <button id="tab-upload" onclick="switchTab('upload')" class="nav-pill active flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold tracking-wide cursor-pointer">
-                <span aria-hidden="true">🎞️</span>
+                <span aria-hidden="true">🎬</span>
                 <span>INPUT MP4</span>
-                <span id="badge-upload" class="pill-badge">STEP 1</span>
             </button>
 
             <button id="tab-process" onclick="switchTab('process')" class="nav-pill flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold tracking-wide cursor-pointer" disabled>
-                <span aria-hidden="true">⚡</span>
-                <span>EXTRACTION ENGINE</span>
-                <span id="badge-process" class="pill-badge">0%</span>
+                <span aria-hidden="true">♻️</span>
+                <span>PROCESS</span>
             </button>
 
             <button id="tab-studio" onclick="switchTab('studio')" class="nav-pill flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold tracking-wide cursor-pointer" disabled>
                 <span aria-hidden="true">📄</span>
-                <span>PDF POSTER STUDIO</span>
-                <span id="badge-studio" class="pill-badge">PDF</span>
+                <span>POSTER</span>
             </button>
         </nav>
 
@@ -484,15 +481,15 @@
                             <div class="grid grid-cols-3 gap-2" id="density-group">
                                 <button type="button" onclick="setDensity(360, this)" class="seg-btn cursor-pointer text-center">
                                     <div class="font-bold">360</div>
-                                    <div class="text-[10px] opacity-75">Fast ~30s</div>
+                                    <div class="text-[10px] opacity-75">🐆 ~30s</div>
                                 </button>
                                 <button type="button" onclick="setDensity(600, this)" class="seg-btn selected cursor-pointer text-center">
                                     <div class="font-bold">600</div>
-                                    <div class="text-[10px] opacity-75">Print ~1m</div>
+                                    <div class="text-[10px] opacity-75">🐎 ~1m</div>
                                 </button>
                                 <button type="button" onclick="setDensity(1000, this)" class="seg-btn cursor-pointer text-center">
                                     <div class="font-bold">1000</div>
-                                    <div class="text-[10px] opacity-75">Ultra ~2m</div>
+                                    <div class="text-[10px] opacity-75">🦬 ~2m</div>
                                 </button>
                             </div>
                         </div>
@@ -505,7 +502,7 @@
                                 <button type="button" onclick="setTrim(false, this)" class="seg-btn cursor-pointer">Full Raw Frame</button>
                             </div>
                             <p class="text-[11px] text-[#64748b] mt-2 leading-relaxed">
-                                Auto-crop ignores top/bottom widescreen letterbox bars and trims the first/last 1.5% fade-in/out credits for cleaner color accuracy.
+                                Auto-crop ignores top/bottom widescreen letterbox bars and trims the first/last 1.5% credits for cleaner color accuracy.
                             </p>
                         </div>
 
@@ -514,11 +511,6 @@
                             <label for="input-title-pre" class="block text-[11px] uppercase tracking-wider text-[#7c8b9e] mb-2">Poster Title</label>
                             <input type="text" id="input-title-pre" class="dash-input" placeholder="Auto-detected from filename..." oninput="syncTitleInputs(this.value)">
                         </div>
-                    </div>
-
-                    <div class="pt-4 border-t border-[#1e2734] text-[11px] text-[#64748b] flex items-center justify-between">
-                        <span>Dual-pass extraction</span>
-                        <span class="text-emerald-400">Solid + Spectrum</span>
                     </div>
                 </div>
             </section>
